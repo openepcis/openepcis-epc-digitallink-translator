@@ -28,6 +28,8 @@ import io.openepcis.identifiers.validator.core.epcis.noncompliant.GTINWeightAmou
 import io.openepcis.identifiers.validator.core.epcis.noncompliant.GTINWeightValidator;
 import io.openepcis.identifiers.validator.core.epcis.noncompliant.GMNValidator;
 import io.openepcis.identifiers.validator.core.epcis.noncompliant.PartyRoleGlnValidator;
+import io.openepcis.identifiers.validator.findings.ValidationResult;
+import io.openepcis.identifiers.validator.gs1.Gs1IdentifierValidator;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -40,12 +42,30 @@ import java.util.Set;
  * <p>This class initializes and holds a collection of validator implementations. It provides a
  * method to validate a given identifier by delegating the validation process to the appropriate
  * validator class.
+ *
+ * <p>Two ways to ask:
+ * <ul>
+ *   <li>{@code validateIdentifier(...)}: the original API. Answers {@code true} or throws; its results,
+ *       exceptions and messages are frozen and come from the per-key validators registered here.</li>
+ *   <li>{@code validate(...)}: answers with a {@link ValidationResult} that says why, as findings with
+ *       stable codes and a severity, and never throws for bad input. It is evaluated by the rule
+ *       engine {@link Gs1IdentifierValidator} on the GS1 Barcode Syntax Dictionary and also reads
+ *       GS1 element strings.</li>
+ * </ul>
+ * The two are independent: neither changes what the other answers. Where they differ, and why, is
+ * listed in {@code validator/CAPABILITIES.md}.
  */
 public class ValidatorFactory {
     // Collection of all available validators.
     private final Set<ApplicationIdentifierValidator> validators;
     private final GS1DigitalLinkNormalizer gs1DigitalLinkNormalizer;
     private final DefaultGCPLengthProvider gcpLengthProvider;
+
+    /** The rule engine behind {@code validate(...)}; created on first use, so the original API never loads it. */
+    private static final class Engine {
+        private static final Gs1IdentifierValidator INSTANCE =
+                Gs1IdentifierValidator.tolerating(Gs1IdentifierValidator.PARTY_GLN_KEYS);
+    }
 
     public ValidatorFactory(GS1DigitalLinkNormalizer gs1DigitalLinkNormalizer, DefaultGCPLengthProvider gcpLengthProvider) {
         this.validators = new LinkedHashSet<>();
@@ -163,5 +183,35 @@ public class ValidatorFactory {
     @Deprecated(forRemoval = true, since = "1.0.0")
     public boolean validateIdentifier(final String identifier, final int gcpLength) {
         return validateIdentifier(identifier, ValidationContext.builder().gcpLength(gcpLength).build());
+    }
+
+    /**
+     * Validate a GS1 identifier and say why: a GS1 Digital Link URI, an EPC URN or a GS1 element string.
+     *
+     * <p>Uses {@link ValidationContext#defaultContext()}: the identifier is judged as an EPCIS identifier
+     * and check digits are verified. No GCP length is needed.
+     *
+     * @return the findings; {@link ValidationResult#isValid()} is true when none of them is an error
+     */
+    public ValidationResult validate(final String identifier) {
+        return Engine.INSTANCE.validate(identifier, ValidationContext.defaultContext());
+    }
+
+    /**
+     * Validate a GS1 identifier and say why, using the provided options.
+     *
+     * <p>Unlike {@link #validateIdentifier(String, ValidationContext)} this never throws for a bad
+     * identifier and does not need a GCP length for a Digital Link URI; when one is given it is checked.
+     * The party GLNs 410 to 413 in key position of a Digital Link URI, which are no primary key by the
+     * GS1 Barcode Syntax Dictionary but have always been validated here, are reported as a warning
+     * (and need {@code epcisCompliant(false)}, as before). For the strict reading use
+     * {@link Gs1IdentifierValidator#strict()}.
+     *
+     * @param identifier        a GS1 Digital Link URI, an EPC URN or a GS1 element string
+     * @param validationContext the validation flags; {@code null} means the defaults
+     * @return the findings; {@link ValidationResult#isValid()} is true when none of them is an error
+     */
+    public ValidationResult validate(final String identifier, final ValidationContext validationContext) {
+        return Engine.INSTANCE.validate(identifier, validationContext);
     }
 }
