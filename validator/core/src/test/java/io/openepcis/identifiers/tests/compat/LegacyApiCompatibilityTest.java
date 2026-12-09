@@ -58,7 +58,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The rows of variant {@code URL} use the GCP length the bundled prefix list resolves;
  * they would also notice a change of that list, which is outside this module.
  */
-@SuppressWarnings("removal") // this test is about the deprecated API
 class LegacyApiCompatibilityTest {
 
     private static final ValidatorFactory FACTORY =
@@ -154,8 +153,8 @@ class LegacyApiCompatibilityTest {
     }
 
     /**
-     * The original entry points are marked for removal, and only they: every {@code validateIdentifier}
-     * overload, the per-key validators and their interface. What replaces them is not deprecated.
+     * What goes is marked for removal, and only that: the per-key validators, their interface and
+     * helpers, and the {@code int} overload that was deprecated before. {@code validateIdentifier} stays.
      */
     @Test
     void theOriginalApiIsDeprecatedForRemovalAndNothingElse() throws Exception {
@@ -185,11 +184,7 @@ class LegacyApiCompatibilityTest {
 
         final Set<String> expected = new TreeSet<>();
         final String factory = "io.openepcis.identifiers.validator.ValidatorFactory.validateIdentifier";
-        final String context = "io.openepcis.identifiers.validator.ValidationContext";
-        expected.add(factory + "(java.lang.String," + context + ") since 0.9.7 forRemoval");
-        expected.add(factory + "(java.net.URL) since 0.9.7 forRemoval");
-        expected.add(factory + "(java.net.URL," + context + ") since 0.9.7 forRemoval");
-        // deprecated before this work, with the version it was given then
+        // the only entry point that goes: deprecated before this work, with the version it was given then
         expected.add(factory + "(java.lang.String,int) since 1.0.0 forRemoval");
         expected.add("io.openepcis.identifiers.validator.core.ApplicationIdentifierValidator since 0.9.7 forRemoval");
         for (final String name : types) {
@@ -197,14 +192,31 @@ class LegacyApiCompatibilityTest {
                 expected.add(name + " since 0.9.7 forRemoval");
             }
         }
-        assertEquals(27, expected.size(), "four entry points, the interface and 22 per-key validators");
+        // internal to the original API, or replaced by a type of the engine
+        expected.add("io.openepcis.identifiers.validator.core.Matcher since 0.9.7 forRemoval");
+        expected.add("io.openepcis.identifiers.validator.core.PatternValidator since 0.9.7 forRemoval");
+        expected.add("io.openepcis.identifiers.validator.core.util.CheckDigitValidator since 0.9.7 forRemoval");
+        expected.add("io.openepcis.identifiers.validator.core.util.CheckCharacterPairValidator since 0.9.7 forRemoval");
+        assertEquals(28, expected.size(), "the int overload, the interface, 22 per-key validators and four helpers");
         assertEquals(String.join("\n", expected), String.join("\n", deprecated));
 
+        // validateIdentifier stays, and so does everything a caller of it or of validate(...) touches
         for (final Method m : ValidatorFactory.class.getDeclaredMethods()) {
-            if (m.getName().equals("validate") || m.getName().equals("usingRuleEngine") || m.getName().equals("isUsingRuleEngine")) {
-                assertNull(m.getAnnotation(Deprecated.class), () -> m + " replaces the original API and must not be deprecated");
+            final boolean intOverload = m.getName().equals("validateIdentifier") && m.getParameterCount() == 2
+                    && m.getParameterTypes()[1] == int.class;
+            if (Modifier.isPublic(m.getModifiers()) && !intOverload) {
+                assertNull(m.getAnnotation(Deprecated.class), () -> m + " stays and must not be deprecated");
             }
         }
+        assertEquals(4, Arrays.stream(ValidatorFactory.class.getDeclaredMethods())
+                .filter(m -> m.getName().equals("validateIdentifier") && Modifier.isPublic(m.getModifiers())).count());
+        // what stays: the context both APIs take, and everything the engine is made of
+        assertNull(ValidationContext.class.getAnnotation(Deprecated.class));
+        assertNull(io.openepcis.identifiers.validator.gs1.CheckCharacterPair.class.getAnnotation(Deprecated.class));
+        assertNull(io.openepcis.digitallink.utils.Gs1CheckDigit.class.getAnnotation(Deprecated.class));
+        // in the utils module, used by the per-key validators only
+        final Deprecated escape = Class.forName("io.openepcis.digitallink.utils.Gs1UriEscape").getAnnotation(Deprecated.class);
+        assertTrue(escape != null && escape.forRemoval() && "0.9.7".equals(escape.since()));
         assertEquals(2, Arrays.stream(ValidatorFactory.class.getDeclaredMethods())
                 .filter(m -> m.getName().equals("validate") && Modifier.isPublic(m.getModifiers())).count());
     }

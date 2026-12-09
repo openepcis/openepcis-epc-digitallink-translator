@@ -31,7 +31,13 @@ import io.openepcis.core.exception.ValidationException;
  * {@code CheckCharacterPairValidatorTest}. Two details are easy to get wrong and are worth
  * naming: CSET 82 <em>does</em> contain {@code I} and {@code O} (only CSET 32 omits them),
  * and the smallest prime weights the <em>rightmost</em> data character.
+ *
+ * @deprecated since 0.9.7, for removal in the next major version. Use
+ * {@link io.openepcis.identifiers.validator.gs1.CheckCharacterPair}, which answers instead of throwing; for an
+ * identifier use {@code ValidatorFactory.validate(...)}, which reports {@code CHECK_CHARACTER_PAIR_INVALID}.
  */
+@Deprecated(since = "0.9.7", forRemoval = true)
+@SuppressWarnings("removal")
 public final class CheckCharacterPairValidator {
 
     /** CSET 32, indexed by check character value 0-31. Omits I and O. */
