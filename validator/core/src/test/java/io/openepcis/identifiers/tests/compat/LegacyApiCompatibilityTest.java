@@ -42,6 +42,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -57,6 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The rows of variant {@code URL} use the GCP length the bundled prefix list resolves;
  * they would also notice a change of that list, which is outside this module.
  */
+@SuppressWarnings("removal") // this test is about the deprecated API
 class LegacyApiCompatibilityTest {
 
     private static final ValidatorFactory FACTORY =
@@ -149,6 +151,62 @@ class LegacyApiCompatibilityTest {
         final List<String> missing = before.stream().filter(line -> !now.contains(line)).toList();
         assertTrue(missing.isEmpty(), () -> "removed or changed in the public API:\n" + String.join("\n", missing));
         assertTrue(before.size() >= 159, "the recorded API surface is incomplete");
+    }
+
+    /**
+     * The original entry points are marked for removal, and only they: every {@code validateIdentifier}
+     * overload, the per-key validators and their interface. What replaces them is not deprecated.
+     */
+    @Test
+    void theOriginalApiIsDeprecatedForRemovalAndNothingElse() throws Exception {
+        final Set<String> deprecated = new TreeSet<>();
+        final Set<String> types = new TreeSet<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                getClass().getResourceAsStream("/compat/legacy-api-surface.txt"), StandardCharsets.UTF_8))) {
+            reader.lines().filter(line -> line.startsWith("type ")).forEach(line -> {
+                final String rest = line.substring(line.indexOf("io.openepcis"));
+                types.add(rest.contains(" ") ? rest.substring(0, rest.indexOf(' ')) : rest);
+            });
+        }
+        for (final String name : types) {
+            final Class<?> c = Class.forName(name, false, getClass().getClassLoader());
+            final Deprecated onType = c.getAnnotation(Deprecated.class);
+            if (onType != null) {
+                deprecated.add(name + " since " + onType.since() + (onType.forRemoval() ? " forRemoval" : ""));
+            }
+            for (final Method m : c.getDeclaredMethods()) {
+                final Deprecated onMethod = m.getAnnotation(Deprecated.class);
+                if (onMethod != null && visible(m.getModifiers()) && !m.isSynthetic()) {
+                    deprecated.add(c.getName() + "." + m.getName() + "(" + params(m.getParameterTypes()) + ") since "
+                            + onMethod.since() + (onMethod.forRemoval() ? " forRemoval" : ""));
+                }
+            }
+        }
+
+        final Set<String> expected = new TreeSet<>();
+        final String factory = "io.openepcis.identifiers.validator.ValidatorFactory.validateIdentifier";
+        final String context = "io.openepcis.identifiers.validator.ValidationContext";
+        expected.add(factory + "(java.lang.String," + context + ") since 0.9.7 forRemoval");
+        expected.add(factory + "(java.net.URL) since 0.9.7 forRemoval");
+        expected.add(factory + "(java.net.URL," + context + ") since 0.9.7 forRemoval");
+        // deprecated before this work, with the version it was given then
+        expected.add(factory + "(java.lang.String,int) since 1.0.0 forRemoval");
+        expected.add("io.openepcis.identifiers.validator.core.ApplicationIdentifierValidator since 0.9.7 forRemoval");
+        for (final String name : types) {
+            if (name.startsWith("io.openepcis.identifiers.validator.core.epcis.")) {
+                expected.add(name + " since 0.9.7 forRemoval");
+            }
+        }
+        assertEquals(27, expected.size(), "four entry points, the interface and 22 per-key validators");
+        assertEquals(String.join("\n", expected), String.join("\n", deprecated));
+
+        for (final Method m : ValidatorFactory.class.getDeclaredMethods()) {
+            if (m.getName().equals("validate") || m.getName().equals("usingRuleEngine") || m.getName().equals("isUsingRuleEngine")) {
+                assertNull(m.getAnnotation(Deprecated.class), () -> m + " replaces the original API and must not be deprecated");
+            }
+        }
+        assertEquals(2, Arrays.stream(ValidatorFactory.class.getDeclaredMethods())
+                .filter(m -> m.getName().equals("validate") && Modifier.isPublic(m.getModifiers())).count());
     }
 
     private static void describe(final Class<?> c, final Set<String> out) {

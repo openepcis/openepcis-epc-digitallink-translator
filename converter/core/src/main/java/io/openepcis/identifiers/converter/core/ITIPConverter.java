@@ -30,6 +30,9 @@ import java.util.regex.Pattern;
 import static io.openepcis.constants.ApplicationIdentifierConstants.*;
 import static io.openepcis.constants.EPCIS.GS1_IDENTIFIER_DOMAIN;
 
+// Still validates with the deprecated per-key validator, so that messages stay as they are;
+// the move to the rule engine is planned in validator/MIGRATION.md (phase 2).
+@SuppressWarnings("removal")
 public class ITIPConverter implements Converter {
 
   private static final ITIPValidator ITIP_VALIDATOR = new ITIPValidator();

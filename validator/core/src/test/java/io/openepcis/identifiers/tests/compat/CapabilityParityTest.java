@@ -52,6 +52,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * length that does not fit is a warning) the example says so in its two expectation
  * columns, and the inventory explains it.
  */
+@SuppressWarnings("removal") // tests the original API, which stays until it is removed
 class CapabilityParityTest {
 
     private static final ValidatorFactory FACTORY =

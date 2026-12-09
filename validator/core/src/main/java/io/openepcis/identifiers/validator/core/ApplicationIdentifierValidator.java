@@ -22,7 +22,13 @@ import io.openepcis.identifiers.validator.ValidationContext;
  *
  * <p>Implementations of this interface should provide specific validation rules for different types
  * of GS1 identifiers.
+ *
+ * @deprecated since 0.9.7, for removal in the next major version, together with the original
+ * {@code ValidatorFactory.validateIdentifier(...)} API. Use
+ * {@link io.openepcis.identifiers.validator.ValidatorFactory#validate(String, io.openepcis.identifiers.validator.ValidationContext)},
+ * which answers with findings (code, severity, message) for every key type; see {@code validator/MIGRATION.md}.
  */
+@Deprecated(since = "0.9.7", forRemoval = true)
 public interface ApplicationIdentifierValidator {
     /**
      * Determines if the given identifier is supported by this validator.

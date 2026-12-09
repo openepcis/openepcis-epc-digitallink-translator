@@ -21,6 +21,7 @@ import io.openepcis.digitallink.utils.DefaultGCPLengthProvider;
 import io.openepcis.identifiers.validator.ValidationContext;
 import io.openepcis.identifiers.validator.ValidatorFactory;
 
+@SuppressWarnings("removal") // tests the original API, which stays until it is removed
 public class IdentifierValidator {
   private static final ValidatorFactory validatorFactory = new ValidatorFactory(new GS1DigitalLinkNormalizer(), DefaultGCPLengthProvider.getInstance());
 

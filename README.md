@@ -157,6 +157,11 @@ Syntax Dictionary (`Gs1IdentifierValidator`); it is independent of `validateIden
 and messages are unchanged. What each of the two covers, and where they differ, is listed in
 [validator/CAPABILITIES.md](validator/CAPABILITIES.md).
 
+`validateIdentifier(...)` and the per-key validators are deprecated since 0.9.7 and will be removed in the
+next major version; they answer exactly as before until then. `validatorFactory.usingRuleEngine()` gives a
+factory whose `validateIdentifier(...)` is answered by the rule engine, to compare before moving. The plan
+is in [validator/MIGRATION.md](validator/MIGRATION.md).
+
 ## Convert between URN and Digital Link
 
 Call the static methods on `ConverterUtil`, or create a `Converter` instance if you prefer. Both do the same thing.

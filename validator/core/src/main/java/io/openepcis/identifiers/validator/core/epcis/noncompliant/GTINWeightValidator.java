@@ -30,7 +30,14 @@ import static io.openepcis.constants.ApplicationIdentifierConstants.SGTIN_AI_URI
 /**
  * Additional class to validate the Non-EPCIS compliant DL identifiers: GTIN + Net Weight. Example: https://example.com/01/09520123456788?3103=000195
  * These types of are not supported by the EPCIS 2.0.0 specification but valid according to the GS1
+ *
+ * @deprecated since 0.9.7, for removal in the next major version, together with the original
+ * {@code ValidatorFactory.validateIdentifier(...)} API. Use
+ * {@link io.openepcis.identifiers.validator.ValidatorFactory#validate(String, io.openepcis.identifiers.validator.ValidationContext)},
+ * which answers with findings (code, severity, message) for every key type; see {@code validator/MIGRATION.md}.
  */
+@Deprecated(since = "0.9.7", forRemoval = true)
+@SuppressWarnings("removal") // implements the interface that goes with it
 public class GTINWeightValidator implements ApplicationIdentifierValidator {
     private static final List<Matcher> DIGITAL_LINK_VALIDATION_RULES = new ArrayList<>();
 
