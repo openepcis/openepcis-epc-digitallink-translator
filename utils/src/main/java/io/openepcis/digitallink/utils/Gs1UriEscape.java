@@ -19,7 +19,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.Map;
 
 /**
- * @deprecated since 0.9.7, for removal in the next major version. No replacement: only the per-key validators use it; {@code ValidatorFactory.validate(...)} decodes
+ * @deprecated since 0.9.7, for removal in the next major version. No replacement: only the per-key validators use it; {@code ValidatorFactory.analyzeIdentifier(...)} decodes
  * percent-encoding itself.
  */
 @Deprecated(since = "0.9.7", forRemoval = true)

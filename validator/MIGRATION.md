@@ -3,17 +3,17 @@
 `ValidatorFactory` has two questions a caller can ask:
 
 - `validateIdentifier(...)`: `true`, or a `ValidationException` with a message.
-- `validate(...)`: a `ValidationResult` with findings (code, severity, message); never throws for bad input.
+- `analyzeIdentifier(...)`: a `ValidationResult` with findings (code, severity, message); never throws for bad input.
 
 Both stay. What changes is what answers `validateIdentifier`: today the 22 hand-written per-key
 validators, in the end the rule engine on the GS1 Barcode Syntax Dictionary that already answers
-`validate`. This file is the plan for getting there without breaking a caller.
+`analyzeIdentifier`. This file is the plan for getting there without breaking a caller.
 
 What each implementation can do is listed in [CAPABILITIES.md](CAPABILITIES.md).
 
 ## Phase 1: this release (0.9.7)
 
-- New: `ValidatorFactory.validate(String)` and `validate(String, ValidationContext)`.
+- New: `ValidatorFactory.analyzeIdentifier(String)` and `analyzeIdentifier(String, ValidationContext)`.
 - `validateIdentifier(...)` is unchanged: same results, same exception classes, same messages,
   still answered by the per-key validators. `LegacyApiCompatibilityTest` holds it to 1949 recorded
   answers plus 630 for the `URL` and `int` overloads.
@@ -25,7 +25,7 @@ What each implementation can do is listed in [CAPABILITIES.md](CAPABILITIES.md).
 
   | Element | Replacement |
   |---|---|
-  | `core.ApplicationIdentifierValidator` and the 22 per-key validators in `core.epcis.compliant` and `core.epcis.noncompliant` | `ValidatorFactory.validateIdentifier(...)` or `validate(...)`, one entry point for every key type |
+  | `core.ApplicationIdentifierValidator` and the 22 per-key validators in `core.epcis.compliant` and `core.epcis.noncompliant` | `ValidatorFactory.validateIdentifier(...)` or `analyzeIdentifier(...)`, one entry point for every key type |
   | `core.util.CheckCharacterPairValidator` | `gs1.CheckCharacterPair` (`isValid`, `of`); for an identifier the finding `CHECK_CHARACTER_PAIR_INVALID` |
   | `core.util.CheckDigitValidator` | `io.openepcis.digitallink.utils.Gs1CheckDigit` for a check digit as such; for an identifier the finding `CHECK_DIGIT_INVALID` |
   | `core.Matcher` | none, internal to the per-key validators |
@@ -66,7 +66,7 @@ try {
 ```
 
 The returned factory answers `validateIdentifier(...)` from the rule engine: `true` when
-`validate(...)` finds no error, otherwise a `ValidationException` with the message of the first
+`analyzeIdentifier(...)` finds no error, otherwise a `ValidationException` with the message of the first
 error (`UnsupportedGS1IdentifierException`, a subclass, when the input is not recognised as an
 identifier at all). Warnings do not throw. The `URL` overloads normalise and wrap as before, so
 `getCause().getMessage()` is the first error.
@@ -156,7 +156,7 @@ Per consumer:
 
 | Consumer | Uses today | What the switch means | Optional step |
 |---|---|---|---|
-| MCP `IdentifierTools` (openepcis-ai-assistant, `openepcis-ai-mcp-tools`) | `validateIdentifier(String, ValidationContext)`, plus its own primary key list, its own AI 03/8014 rule and query warning | no code change needed; its own rules become duplicates of what the engine finds | call `validate(identifier)` and map: no finding to `VALID`, first error to `INVALID: ...`, warnings only to `VALID, WITH A WARNING: ...`; drop the primary key list, the MUDI rule, the query scan and the GCP lookup. The prefixes `WriteChecks` parses stay |
+| MCP `IdentifierTools` (openepcis-ai-assistant, `openepcis-ai-mcp-tools`) | `validateIdentifier(String, ValidationContext)`, plus its own primary key list, its own AI 03/8014 rule and query warning | no code change needed; its own rules become duplicates of what the engine finds | call `analyzeIdentifier(identifier)` and map: no finding to `VALID`, first error to `INVALID: ...`, warnings only to `VALID, WITH A WARNING: ...`; drop the primary key list, the MUDI rule, the query scan and the GCP lookup. The prefixes `WriteChecks` parses stay |
 | Resolver `DigitalLinkValidator` (openepcis-digital-link-resolver) | `validateIdentifier(URL, ValidationContext)` with `epcisCompliant(false)`, returns the normalised URL, shows the cause message | no code change needed; the text after "Validation failed: " becomes the engine's. Affected inputs: `PERCENT_ENCODING`, `QUALIFIER_RULES`, `VALUE_FORMAT`; party GLNs 410 to 413 stay valid | add the codes from `ValidationFindings.of(e)` to the problem JSON |
 | Converter (this repository, 16 `*Converter` classes) | the per-key validators directly, `validate(urn)` and `validate(uri, gcpLength)`; their messages reach the callers of the converter | changed here, in this repository: validate through the engine and throw `ValidationException` with the first error. Messages change for callers of the converter; release notes. Until then the classes carry `@SuppressWarnings("removal")` | |
 | Finetune `EveryKeyTypeTest` (openepcis-ai-assistant, `openepcis-epcis-finetune`) | `new ValidatorFactory(...)`, `validateIdentifier(uri, context)`, boolean | no code change needed | |
@@ -171,7 +171,7 @@ Removed: every element of the deprecation table in phase 1, `validateIdentifier(
 dependency of validator-core on barcode4j goes too, if nothing else in the module needs it.
 
 Never removed: `validateIdentifier(String, ValidationContext)`, `validateIdentifier(URL)`,
-`validateIdentifier(URL, ValidationContext)` and `validate(...)`.
+`validateIdentifier(URL, ValidationContext)` and `analyzeIdentifier(...)`.
 
 The gate is the compatibility corpus:
 
@@ -184,4 +184,4 @@ The gate is the compatibility corpus:
    consumer uses `usingLegacyRules()`.
 4. Then the per-key validators, `legacy-golden*.tsv` and `LegacyApiCompatibilityTest` are removed
    in one commit; `engine-expected.tsv` stays as the regression corpus of `validateIdentifier` and
-   `validate`.
+   `analyzeIdentifier`.

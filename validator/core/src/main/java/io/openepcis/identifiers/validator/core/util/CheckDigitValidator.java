@@ -25,7 +25,7 @@ import static io.openepcis.constants.ApplicationIdentifierConstants.*;
  * @deprecated since 0.9.7, for removal in the next major version. It checks the check digit inside a Digital Link URI for the
  * per-key validators and goes with them. For a check digit as such use
  * {@link io.openepcis.digitallink.utils.Gs1CheckDigit}; for an identifier use
- * {@code ValidatorFactory.validate(...)}, which reports {@code CHECK_DIGIT_INVALID}.
+ * {@code ValidatorFactory.analyzeIdentifier(...)}, which reports {@code CHECK_DIGIT_INVALID}.
  */
 @Deprecated(since = "0.9.7", forRemoval = true)
 public class CheckDigitValidator {

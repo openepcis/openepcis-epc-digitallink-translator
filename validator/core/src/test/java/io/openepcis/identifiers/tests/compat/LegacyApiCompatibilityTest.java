@@ -200,7 +200,7 @@ class LegacyApiCompatibilityTest {
         assertEquals(28, expected.size(), "the int overload, the interface, 22 per-key validators and four helpers");
         assertEquals(String.join("\n", expected), String.join("\n", deprecated));
 
-        // validateIdentifier stays, and so does everything a caller of it or of validate(...) touches
+        // validateIdentifier stays, and so does everything a caller of it or of analyzeIdentifier(...) touches
         for (final Method m : ValidatorFactory.class.getDeclaredMethods()) {
             final boolean intOverload = m.getName().equals("validateIdentifier") && m.getParameterCount() == 2
                     && m.getParameterTypes()[1] == int.class;
@@ -218,7 +218,7 @@ class LegacyApiCompatibilityTest {
         final Deprecated escape = Class.forName("io.openepcis.digitallink.utils.Gs1UriEscape").getAnnotation(Deprecated.class);
         assertTrue(escape != null && escape.forRemoval() && "0.9.7".equals(escape.since()));
         assertEquals(2, Arrays.stream(ValidatorFactory.class.getDeclaredMethods())
-                .filter(m -> m.getName().equals("validate") && Modifier.isPublic(m.getModifiers())).count());
+                .filter(m -> m.getName().equals("analyzeIdentifier") && Modifier.isPublic(m.getModifiers())).count());
     }
 
     private static void describe(final Class<?> c, final Set<String> out) {

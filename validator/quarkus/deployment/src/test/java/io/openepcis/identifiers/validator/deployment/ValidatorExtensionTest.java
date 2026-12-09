@@ -66,8 +66,8 @@ class ValidatorExtensionTest {
 
     @Test
     void theFindingsApiAnswers() {
-        assertTrue(validatorFactory.validate("https://id.gs1.org/01/09521000002159/21/A1").isValid());
-        final ValidationResult result = validatorFactory.validate("https://id.gs1.org/03/09521000002159");
+        assertTrue(validatorFactory.analyzeIdentifier("https://id.gs1.org/01/09521000002159/21/A1").isValid());
+        final ValidationResult result = validatorFactory.analyzeIdentifier("https://id.gs1.org/03/09521000002159");
         assertFalse(result.isValid());
         assertTrue(result.has(FindingCode.DL_AI_NOT_PERMITTED));
     }

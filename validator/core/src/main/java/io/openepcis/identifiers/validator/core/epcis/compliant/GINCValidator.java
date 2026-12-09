@@ -29,7 +29,7 @@ import static io.openepcis.constants.ApplicationIdentifierConstants.GINC_AI_URN_
 /**
  * @deprecated since 0.9.7, for removal in the next major version: the per-key validators are replaced by the
  * rule engine. Use {@code ValidatorFactory.validateIdentifier(...)}, which stays, or
- * {@link io.openepcis.identifiers.validator.ValidatorFactory#validate(String, io.openepcis.identifiers.validator.ValidationContext)}
+ * {@link io.openepcis.identifiers.validator.ValidatorFactory#analyzeIdentifier(String, io.openepcis.identifiers.validator.ValidationContext)}
  * for the findings (code, severity, message); see {@code validator/MIGRATION.md}.
  */
 @Deprecated(since = "0.9.7", forRemoval = true)

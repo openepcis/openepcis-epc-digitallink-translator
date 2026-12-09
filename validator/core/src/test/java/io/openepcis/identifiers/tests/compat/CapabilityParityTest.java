@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The capability inventory in {@code validator/CAPABILITIES.md}, item by item, against both
  * implementations: each example in {@code /compat/capabilities.tsv} is put to the original
- * API ({@code validateIdentifier}) and to the rule engine ({@code validate}), and each must
+ * API ({@code validateIdentifier}) and to the rule engine ({@code analyzeIdentifier}), and each must
  * answer what the inventory says.
  *
  * <p>Where the two are meant to answer differently (the engine needs no GCP length, a GCP
@@ -106,7 +106,7 @@ class CapabilityParityTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("exampleStream")
     void ruleEngineHasTheCapability(final Example example) {
-        final ValidationResult result = FACTORY.validate(example.identifier(), example.context());
+        final ValidationResult result = FACTORY.analyzeIdentifier(example.identifier(), example.context());
         final String[] expected = example.engine().split(":");
         assertEquals("VALID".equals(expected[0]), result.isValid(), () -> "rule engine on " + example + ": " + result.findings());
         if (expected.length > 1) {

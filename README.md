@@ -138,21 +138,21 @@ validatorFactory.validateIdentifier(url);
 
 ### Ask why: findings with codes
 
-`validateIdentifier` answers `true` or throws. `validate` answers with a `ValidationResult` that says why: findings
+`validateIdentifier` answers `true` or throws. `analyzeIdentifier` answers with a `ValidationResult` that says why: findings
 with a stable code, a severity (`ERROR` or `WARNING`), the AI concerned and the document the rule was read from. It
 never throws for a bad identifier, needs no GCP length, and also reads GS1 element strings.
 
 ```java
-final ValidationResult result = validatorFactory.validate("https://id.gs1.org/01/09521000002159/10/LOT1?17=271231");
+final ValidationResult result = validatorFactory.analyzeIdentifier("https://id.gs1.org/01/09521000002159/10/LOT1?17=271231");
 result.isValid();   // true: warnings do not make an identifier invalid
 result.findings();  // [DL_QUERY_DATA_ATTRIBUTES (WARNING): data attributes are not part of an EPCIS identifier ...]
 result.elements();  // [01=09521000002159 (PRIMARY_KEY), 10=LOT1 (KEY_QUALIFIER), 17=271231 (DATA_ATTRIBUTE)]
 
-validatorFactory.validate("https://id.gs1.org/03/09521000002159").has(FindingCode.DL_AI_NOT_PERMITTED); // true
-validatorFactory.validate("(01)09521000002159(21)A1", ValidationContext.builder().epcisCompliant(false).build()).isValid(); // true
+validatorFactory.analyzeIdentifier("https://id.gs1.org/03/09521000002159").has(FindingCode.DL_AI_NOT_PERMITTED); // true
+validatorFactory.analyzeIdentifier("(01)09521000002159(21)A1", ValidationContext.builder().epcisCompliant(false).build()).isValid(); // true
 ```
 
-Branch on `finding.code()`, never on the message text. `validate` is evaluated by a rule engine on the GS1 Barcode
+Branch on `finding.code()`, never on the message text. `analyzeIdentifier` is evaluated by a rule engine on the GS1 Barcode
 Syntax Dictionary (`Gs1IdentifierValidator`); it is independent of `validateIdentifier`, whose answers, exceptions
 and messages are unchanged. What each of the two covers, and where they differ, is listed in
 [validator/CAPABILITIES.md](validator/CAPABILITIES.md).

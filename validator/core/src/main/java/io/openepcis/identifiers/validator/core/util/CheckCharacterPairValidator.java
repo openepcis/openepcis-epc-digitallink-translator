@@ -34,7 +34,7 @@ import io.openepcis.core.exception.ValidationException;
  *
  * @deprecated since 0.9.7, for removal in the next major version. Use
  * {@link io.openepcis.identifiers.validator.gs1.CheckCharacterPair}, which answers instead of throwing; for an
- * identifier use {@code ValidatorFactory.validate(...)}, which reports {@code CHECK_CHARACTER_PAIR_INVALID}.
+ * identifier use {@code ValidatorFactory.analyzeIdentifier(...)}, which reports {@code CHECK_CHARACTER_PAIR_INVALID}.
  */
 @Deprecated(since = "0.9.7", forRemoval = true)
 @SuppressWarnings("removal")

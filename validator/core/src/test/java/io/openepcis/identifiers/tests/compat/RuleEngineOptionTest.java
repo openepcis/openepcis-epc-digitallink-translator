@@ -63,7 +63,7 @@ class RuleEngineOptionTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("rows")
     void validateIdentifierFollowsTheEngine(final Corpus.Row row) {
-        final ValidationResult result = ORIGINAL.validate(row.input().identifier(), row.input().context());
+        final ValidationResult result = ORIGINAL.analyzeIdentifier(row.input().identifier(), row.input().context());
         if (result.isValid()) {
             assertTrue(ENGINE.validateIdentifier(row.input().identifier(), row.input().context()));
             return;
@@ -96,14 +96,14 @@ class RuleEngineOptionTest {
         final ValidationContext context = ValidationContext.builder().epcisCompliant(false).gcpLength(7).build();
         final boolean original = answers(ORIGINAL, lowerBeforeHigherQualifier, context);
         final boolean engine = answers(ENGINE, lowerBeforeHigherQualifier, context);
-        assertEquals(ORIGINAL.validate(lowerBeforeHigherQualifier, context).isValid(), engine);
+        assertEquals(ORIGINAL.analyzeIdentifier(lowerBeforeHigherQualifier, context).isValid(), engine);
         assertTrue(original != engine, "expected a row on which the original API and the engine differ");
     }
 
     @Test
     void warningsDoNotThrow() {
         final String withAttribute = "https://id.gs1.org/01/09521000002159/21/S1?17=301231";
-        final ValidationResult result = ORIGINAL.validate(withAttribute);
+        final ValidationResult result = ORIGINAL.analyzeIdentifier(withAttribute);
         assertTrue(result.isValid() && result.hasWarnings(), () -> String.valueOf(result.findings()));
         assertTrue(ENGINE.validateIdentifier(withAttribute, ValidationContext.defaultContext()));
     }
@@ -119,7 +119,7 @@ class RuleEngineOptionTest {
         final ValidationException e = assertThrows(ValidationException.class, () -> ENGINE.validateIdentifier(badCheckDigit, context));
         assertEquals("Invalid GS1 Digital Link URI: " + badCheckDigit, e.getMessage());
         final ValidationException cause = assertInstanceOf(ValidationException.class, e.getCause());
-        assertEquals(ORIGINAL.validate(badCheckDigit.toString(), context).errors().get(0).message(), cause.getMessage());
+        assertEquals(ORIGINAL.analyzeIdentifier(badCheckDigit.toString(), context).errors().get(0).message(), cause.getMessage());
         // the wrapping exception and its cause both lead to the findings
         assertEquals(FindingCode.CHECK_DIGIT_INVALID, assertInstanceOf(ValidationFindings.class, e).getCode());
         assertEquals(FindingCode.CHECK_DIGIT_INVALID, ValidationFindings.of(cause).orElseThrow().errors().get(0).code());
@@ -157,7 +157,7 @@ class RuleEngineOptionTest {
     @SuppressWarnings("removal")
     void theIntOverloadFollowsTheEngineToo() {
         assertTrue(ENGINE.validateIdentifier("https://id.gs1.org/00/095210000000000018", 7)
-                == ORIGINAL.validate("https://id.gs1.org/00/095210000000000018", ValidationContext.builder().gcpLength(7).build()).isValid());
+                == ORIGINAL.analyzeIdentifier("https://id.gs1.org/00/095210000000000018", ValidationContext.builder().gcpLength(7).build()).isValid());
     }
 
     private static boolean answers(final ValidatorFactory factory, final String identifier, final ValidationContext context) {

@@ -51,7 +51,7 @@ import java.util.Set;
  * <ul>
  *   <li>{@code validateIdentifier(...)}: answers {@code true} or throws. Its results, exceptions and
  *       messages are today exactly what they were and come from the per-key validators registered here.</li>
- *   <li>{@code validate(...)}: answers with a {@link ValidationResult} that says why, as findings with
+ *   <li>{@code analyzeIdentifier(...)}: answers with a {@link ValidationResult} that says why, as findings with
  *       stable codes and a severity, and never throws for bad input. It is evaluated by the rule
  *       engine {@link Gs1IdentifierValidator} on the GS1 Barcode Syntax Dictionary and also reads
  *       GS1 element strings.</li>
@@ -73,7 +73,7 @@ public class ValidatorFactory {
     /** When true, {@code validateIdentifier(...)} is answered by the rule engine. Off unless asked for with {@link #usingRuleEngine()}. */
     private final boolean ruleEngine;
 
-    /** The rule engine behind {@code validate(...)}; created on first use, so the original API never loads it. */
+    /** The rule engine behind {@code analyzeIdentifier(...)}; created on first use, so the original API never loads it. */
     private static final class Engine {
         private static final Gs1IdentifierValidator INSTANCE =
                 Gs1IdentifierValidator.tolerating(Gs1IdentifierValidator.PARTY_GLN_KEYS);
@@ -93,7 +93,7 @@ public class ValidatorFactory {
 
     /**
      * A factory whose {@code validateIdentifier(...)} methods are answered by the rule engine instead of
-     * the per-key validators: {@code true} when {@link #validate(String, ValidationContext)} finds no
+     * the per-key validators: {@code true} when {@link #analyzeIdentifier(String, ValidationContext)} finds no
      * error, otherwise a {@link ValidationException} with the message of the first error (an
      * {@link UnsupportedGS1IdentifierException} when the input is not recognised as an identifier at all).
      * Warnings do not throw. The exception carries the whole result: see {@link ValidationFindings#of(Throwable)}.
@@ -256,7 +256,7 @@ public class ValidatorFactory {
      *
      * @return the findings; {@link ValidationResult#isValid()} is true when none of them is an error
      */
-    public ValidationResult validate(final String identifier) {
+    public ValidationResult analyzeIdentifier(final String identifier) {
         return Engine.INSTANCE.validate(identifier, ValidationContext.defaultContext());
     }
 
@@ -274,7 +274,7 @@ public class ValidatorFactory {
      * @param validationContext the validation flags; {@code null} means the defaults
      * @return the findings; {@link ValidationResult#isValid()} is true when none of them is an error
      */
-    public ValidationResult validate(final String identifier, final ValidationContext validationContext) {
+    public ValidationResult analyzeIdentifier(final String identifier, final ValidationContext validationContext) {
         return Engine.INSTANCE.validate(identifier, validationContext);
     }
 }

@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@code ValidatorFactory.validate}: reasons and warnings with stable codes, for every form of identifier. */
+/** {@code ValidatorFactory.analyzeIdentifier}: reasons and warnings with stable codes, for every form of identifier. */
 class FindingsApiTest {
 
     private static final ValidatorFactory FACTORY =
@@ -49,7 +49,7 @@ class FindingsApiTest {
     private static final ValidationContext NOT_EPCIS = ValidationContext.builder().epcisCompliant(false).build();
 
     private static ValidationResult validate(final String identifier) {
-        return FACTORY.validate(identifier);
+        return FACTORY.analyzeIdentifier(identifier);
     }
 
     private static void assertCodes(final ValidationResult result, final FindingCode... codes) {
@@ -94,7 +94,7 @@ class FindingsApiTest {
 
     @Test
     void badInputIsAResultNeverAnException() {
-        assertCodes(FACTORY.validate(null), IDENTIFIER_BLANK);
+        assertCodes(FACTORY.analyzeIdentifier(null), IDENTIFIER_BLANK);
         assertCodes(validate("   "), IDENTIFIER_BLANK);
         assertCodes(validate("hello"), IDENTIFIER_FORM_UNRECOGNIZED);
         assertCodes(validate("ftp://id.gs1.org/01/09521000002159"), IDENTIFIER_FORM_UNRECOGNIZED);
@@ -104,14 +104,14 @@ class FindingsApiTest {
         assertCodes(validate("https://id.gs1.org/01"), DL_NO_PRIMARY_KEY);
         assertCodes(validate("urn:epc:id:"), URN_SCHEME_UNSUPPORTED);
         assertCodes(validate("(01"), ELEMENT_STRING_MALFORMED);
-        assertFalse(FACTORY.validate("https://id.gs1.org/01/09521000002159", null).has(IDENTIFIER_BLANK), "a null context means the defaults");
+        assertFalse(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159", null).has(IDENTIFIER_BLANK), "a null context means the defaults");
     }
 
     @Test
     void errorsComeBeforeWarnings() {
-        final ValidationResult result = FACTORY.validate("https://id.gs1.org/415/9521890340332", NOT_EPCIS);
+        final ValidationResult result = FACTORY.analyzeIdentifier("https://id.gs1.org/415/9521890340332", NOT_EPCIS);
         assertCodes(result, CHECK_DIGIT_INVALID);
-        final ValidationResult ok = FACTORY.validate("https://id.gs1.org/415/9521890340331", NOT_EPCIS);
+        final ValidationResult ok = FACTORY.analyzeIdentifier("https://id.gs1.org/415/9521890340331", NOT_EPCIS);
         assertTrue(ok.isValid());
         assertCodes(ok, AI_REQUIRED_ASSOCIATION_MISSING);
         assertEquals(Severity.WARNING, ok.findings().get(0).severity());
@@ -180,8 +180,8 @@ class FindingsApiTest {
 
     @Test
     void anUnknownAiIsNamed() {
-        assertCodes(FACTORY.validate("https://id.gs1.org/05/123", NOT_EPCIS), AI_UNKNOWN);
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159/9999/1", NOT_EPCIS), AI_UNKNOWN);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/05/123", NOT_EPCIS), AI_UNKNOWN);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159/9999/1", NOT_EPCIS), AI_UNKNOWN);
     }
 
     @Test
@@ -195,7 +195,7 @@ class FindingsApiTest {
 
     @Test
     void partyGlnsAsKeyAreAWarningHereAndAnErrorByTheBook() {
-        final ValidationResult tolerant = FACTORY.validate("https://id.gs1.org/410/9521890340331", NOT_EPCIS);
+        final ValidationResult tolerant = FACTORY.analyzeIdentifier("https://id.gs1.org/410/9521890340331", NOT_EPCIS);
         assertTrue(tolerant.isValid());
         assertEquals(Severity.WARNING, tolerant.first(DL_NOT_A_PRIMARY_KEY).orElseThrow().severity());
 
@@ -211,19 +211,19 @@ class FindingsApiTest {
 
     @Test
     void qualifiersFollowTheOrderOfTheDictionary() {
-        assertTrue(FACTORY.validate("https://id.gs1.org/01/09521000002159/22/2A/10/LOT1/21/A1", NOT_EPCIS).isValid());
-        assertTrue(FACTORY.validate("https://id.gs1.org/01/09521000002159/22/2A/21/A1", NOT_EPCIS).isValid());
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159/21/A1/10/LOT1", NOT_EPCIS), DL_QUALIFIER_ORDER);
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159/10/L1/10/L2", NOT_EPCIS), DL_QUALIFIER_ORDER);
-        assertTrue(FACTORY.validate("https://id.gs1.org/01/09521000002159/10/LOT1/235/TPX1", NOT_EPCIS).has(DL_QUALIFIER_ORDER),
+        assertTrue(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159/22/2A/10/LOT1/21/A1", NOT_EPCIS).isValid());
+        assertTrue(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159/22/2A/21/A1", NOT_EPCIS).isValid());
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159/21/A1/10/LOT1", NOT_EPCIS), DL_QUALIFIER_ORDER);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159/10/L1/10/L2", NOT_EPCIS), DL_QUALIFIER_ORDER);
+        assertTrue(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159/10/LOT1/235/TPX1", NOT_EPCIS).has(DL_QUALIFIER_ORDER),
                 "alternative sequences must not be mixed");
-        assertCodes(FACTORY.validate("https://id.gs1.org/414/9521890340331/21/A1", NOT_EPCIS), DL_QUALIFIER_NOT_ALLOWED);
-        assertCodes(FACTORY.validate("https://id.gs1.org/00/095212345678901235/10/L", NOT_EPCIS), DL_QUALIFIER_NOT_ALLOWED);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/414/9521890340331/21/A1", NOT_EPCIS), DL_QUALIFIER_NOT_ALLOWED);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/00/095212345678901235/10/L", NOT_EPCIS), DL_QUALIFIER_NOT_ALLOWED);
     }
 
     @Test
     void aKeyQualifierInTheQueryStringIsNotADataAttribute() {
-        final ValidationResult result = FACTORY.validate("https://id.gs1.org/01/09521000002159?21=A1", NOT_EPCIS);
+        final ValidationResult result = FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159?21=A1", NOT_EPCIS);
         assertCodes(result, DL_ATTRIBUTE_NOT_PERMITTED);
         assertTrue(result.findings().get(0).message().contains("belongs in the path"));
     }
@@ -240,22 +240,22 @@ class FindingsApiTest {
         assertEquals(List.of(Sources.DIGITAL_LINK_URI_SYNTAX_4_10), warning.sources());
         assertEquals(ElementRole.DATA_ATTRIBUTE, result.elements().get(2).role());
 
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159/10/LOT1?242=123&17=271231", NOT_EPCIS));
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159/10/LOT1?242=123&17=271231", NOT_EPCIS));
     }
 
     @Test
     void otherQueryParametersAreNoDataAttributes() {
         assertCodes(validate("https://id.gs1.org/01/09521000002159"));
         assertCodes(validate("https://id.gs1.org/01/09521000002159?linkType=all"), DL_QUERY_PARAMETERS);
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159?linkType=all", NOT_EPCIS));
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159?linkType=all", NOT_EPCIS));
     }
 
     @Test
     void dataAttributeValuesAreValidatedToo() {
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159?17=271331", NOT_EPCIS), AI_VALUE_FORMAT);
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159?17=2712", NOT_EPCIS), AI_VALUE_LENGTH);
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159?3103=00019A", NOT_EPCIS), AI_VALUE_CHARSET);
-        assertCodes(FACTORY.validate("https://id.gs1.org/01/09521000002159?17=271200", NOT_EPCIS));
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159?17=271331", NOT_EPCIS), AI_VALUE_FORMAT);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159?17=2712", NOT_EPCIS), AI_VALUE_LENGTH);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159?3103=00019A", NOT_EPCIS), AI_VALUE_CHARSET);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002159?17=271200", NOT_EPCIS));
     }
 
     @Test
@@ -274,7 +274,7 @@ class FindingsApiTest {
         final Finding finding = validate("https://id.gs1.org/01/09521000002150").first(CHECK_DIGIT_INVALID).orElseThrow();
         assertEquals("01", finding.ai());
         assertTrue(finding.message().contains("expected 9 but found 0"), finding.message());
-        assertTrue(FACTORY.validate("https://id.gs1.org/01/09521000002150",
+        assertTrue(FACTORY.analyzeIdentifier("https://id.gs1.org/01/09521000002150",
                 ValidationContext.builder().validateCheckDigit(false).build()).isValid());
         assertCodes(validate("https://id.gs1.org/8017/952123456789012342"), CHECK_DIGIT_INVALID);
         assertCodes(validate("https://id.gs1.org/8006/095210000021500102"), CHECK_DIGIT_INVALID);
@@ -284,13 +284,13 @@ class FindingsApiTest {
     void gcpLengthIsOptionalAndCheckedWhenGiven() {
         assertTrue(validate("https://id.gs1.org/8004/9521234ASSET1").isValid());
         final ValidationContext.ValidationContextBuilder context = ValidationContext.builder();
-        assertTrue(FACTORY.validate("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(7).build()).isValid());
-        assertCodes(FACTORY.validate("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(5).build()), GCP_LENGTH_OUT_OF_RANGE);
-        assertCodes(FACTORY.validate("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(13).build()), GCP_LENGTH_OUT_OF_RANGE);
-        final ValidationResult misfit = FACTORY.validate("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(10).build());
+        assertTrue(FACTORY.analyzeIdentifier("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(7).build()).isValid());
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(5).build()), GCP_LENGTH_OUT_OF_RANGE);
+        assertCodes(FACTORY.analyzeIdentifier("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(13).build()), GCP_LENGTH_OUT_OF_RANGE);
+        final ValidationResult misfit = FACTORY.analyzeIdentifier("https://id.gs1.org/8004/9521234ASSET1", context.gcpLength(10).build());
         assertTrue(misfit.isValid(), "the identifier is not at fault for a GCP length that does not fit");
         assertCodes(misfit, GCP_PREFIX_INVALID);
-        assertTrue(FACTORY.validate("urn:epc:id:sgtin:9521000.000215.A1", context.gcpLength(5).build()).isValid(),
+        assertTrue(FACTORY.analyzeIdentifier("urn:epc:id:sgtin:9521000.000215.A1", context.gcpLength(5).build()).isValid(),
                 "an EPC URN carries its company prefix itself");
     }
 
@@ -363,7 +363,7 @@ class FindingsApiTest {
                 "010952100000215910LOT1\u001D17271231",
                 "]d2010952100000215910LOT1\u001D17271231",
                 "0109521000002159172712311" + "0LOT1")) {
-            final ValidationResult result = FACTORY.validate(form, NOT_EPCIS);
+            final ValidationResult result = FACTORY.analyzeIdentifier(form, NOT_EPCIS);
             assertEquals(IdentifierForm.ELEMENT_STRING, result.form(), form);
             assertTrue(result.isValid(), () -> form + " " + result.findings());
             assertEquals(Set.copyOf(expected), Set.copyOf(result.elements()), form);
@@ -372,15 +372,15 @@ class FindingsApiTest {
 
     @Test
     void elementStringRules() {
-        assertCodes(FACTORY.validate("(01)09521000002150", NOT_EPCIS), CHECK_DIGIT_INVALID);
-        assertCodes(FACTORY.validate("(01)09521000002159(03)09521000002159", NOT_EPCIS), AI_PAIR_EXCLUDED);
-        assertCodes(FACTORY.validate("(03)09521000002159(21)A1", NOT_EPCIS));
-        assertCodes(FACTORY.validate("(21)A1", NOT_EPCIS), AI_REQUIRED_ASSOCIATION_MISSING);
-        assertCodes(FACTORY.validate("(01)09521000002159(05)1", NOT_EPCIS), AI_UNKNOWN);
+        assertCodes(FACTORY.analyzeIdentifier("(01)09521000002150", NOT_EPCIS), CHECK_DIGIT_INVALID);
+        assertCodes(FACTORY.analyzeIdentifier("(01)09521000002159(03)09521000002159", NOT_EPCIS), AI_PAIR_EXCLUDED);
+        assertCodes(FACTORY.analyzeIdentifier("(03)09521000002159(21)A1", NOT_EPCIS));
+        assertCodes(FACTORY.analyzeIdentifier("(21)A1", NOT_EPCIS), AI_REQUIRED_ASSOCIATION_MISSING);
+        assertCodes(FACTORY.analyzeIdentifier("(01)09521000002159(05)1", NOT_EPCIS), AI_UNKNOWN);
         // without the separator the next AI is swallowed by the value of variable length before it
-        assertEquals("LOT117271231", FACTORY.validate("010952100000215910LOT1" + "17271231", NOT_EPCIS).elements().get(1).value());
-        assertCodes(FACTORY.validate("0109521000002159\u001D0512", NOT_EPCIS), ELEMENT_STRING_MALFORMED);
-        assertCodes(FACTORY.validate("09521000002159", NOT_EPCIS), IDENTIFIER_FORM_UNRECOGNIZED);
-        assertNotNull(FACTORY.validate("(8014)952100000A1B2UJ(01)09521000002159", NOT_EPCIS));
+        assertEquals("LOT117271231", FACTORY.analyzeIdentifier("010952100000215910LOT1" + "17271231", NOT_EPCIS).elements().get(1).value());
+        assertCodes(FACTORY.analyzeIdentifier("0109521000002159\u001D0512", NOT_EPCIS), ELEMENT_STRING_MALFORMED);
+        assertCodes(FACTORY.analyzeIdentifier("09521000002159", NOT_EPCIS), IDENTIFIER_FORM_UNRECOGNIZED);
+        assertNotNull(FACTORY.analyzeIdentifier("(8014)952100000A1B2UJ(01)09521000002159", NOT_EPCIS));
     }
 }
