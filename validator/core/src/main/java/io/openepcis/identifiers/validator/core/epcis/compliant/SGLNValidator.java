@@ -28,6 +28,14 @@ import java.util.List;
 import static io.openepcis.constants.ApplicationIdentifierConstants.SGLN_AI_URI_PREFIX;
 import static io.openepcis.constants.ApplicationIdentifierConstants.SGLN_AI_URN_PREFIX;
 
+/**
+ * @deprecated since 0.9.7, for removal in the next major version, together with the original
+ * {@code ValidatorFactory.validateIdentifier(...)} API. Use
+ * {@link io.openepcis.identifiers.validator.ValidatorFactory#validate(String, io.openepcis.identifiers.validator.ValidationContext)},
+ * which answers with findings (code, severity, message) for every key type; see {@code validator/MIGRATION.md}.
+ */
+@Deprecated(since = "0.9.7", forRemoval = true)
+@SuppressWarnings("removal") // implements the interface that goes with it
 public class SGLNValidator implements ApplicationIdentifierValidator {
 
     private static final List<Matcher> URN_MATCHERS = new ArrayList<>();

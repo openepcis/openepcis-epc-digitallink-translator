@@ -1,0 +1,7 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "\\Qio/openepcis/identifiers/validator/gs1/gs1-syntax-dictionary.txt\\E" }
+    ]
+  }
+}

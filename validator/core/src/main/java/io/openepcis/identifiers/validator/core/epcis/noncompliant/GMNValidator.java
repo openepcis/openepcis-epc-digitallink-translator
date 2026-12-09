@@ -43,7 +43,14 @@ import static io.openepcis.constants.ApplicationIdentifierConstants.GMN_AI_URI_P
  * therefore not accepted here; a GMN containing them would have to be percent-decoded
  * before validation. Real GMNs are alphanumeric, so this has no practical effect today, but
  * it is a limit rather than a rule.
+ *
+ * @deprecated since 0.9.7, for removal in the next major version, together with the original
+ * {@code ValidatorFactory.validateIdentifier(...)} API. Use
+ * {@link io.openepcis.identifiers.validator.ValidatorFactory#validate(String, io.openepcis.identifiers.validator.ValidationContext)},
+ * which answers with findings (code, severity, message) for every key type; see {@code validator/MIGRATION.md}.
  */
+@Deprecated(since = "0.9.7", forRemoval = true)
+@SuppressWarnings("removal") // implements the interface that goes with it
 public class GMNValidator implements ApplicationIdentifierValidator {
 
     /**

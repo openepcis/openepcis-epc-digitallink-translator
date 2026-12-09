@@ -27,6 +27,9 @@ import static io.openepcis.constants.ApplicationIdentifierConstants.GIAI_AI_URI_
 import static io.openepcis.constants.ApplicationIdentifierConstants.GIAI_AI_URN_PREFIX;
 import static io.openepcis.constants.EPCIS.GS1_IDENTIFIER_DOMAIN;
 
+// Still validates with the deprecated per-key validator, so that messages stay as they are;
+// the move to the rule engine is planned in validator/MIGRATION.md (phase 2).
+@SuppressWarnings("removal")
 public class GIAIConverter implements Converter {
   private static final GIAIValidator GIAI_VALIDATOR = new GIAIValidator();
 

@@ -15,10 +15,19 @@
  */
 package io.openepcis.identifiers.validator.deployment;
 
+import io.openepcis.identifiers.validator.findings.Finding;
+import io.openepcis.identifiers.validator.findings.FindingCode;
+import io.openepcis.identifiers.validator.findings.Severity;
+import io.openepcis.identifiers.validator.findings.ValidationResult;
+import io.openepcis.identifiers.validator.findings.Element;
+import io.openepcis.identifiers.validator.findings.ElementRole;
+import io.openepcis.identifiers.validator.findings.IdentifierForm;
 import io.openepcis.identifiers.validator.runtime.ValidatorFactoryProducer;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 
 public class ValidatorFactoryProcessor {
 
@@ -32,5 +41,26 @@ public class ValidatorFactoryProcessor {
     @BuildStep
     AdditionalBeanBuildItem buildValidatorFactory() {
         return AdditionalBeanBuildItem.unremovableOf(ValidatorFactoryProducer.class);
+    }
+
+    /**
+     * The rule engine behind {@code ValidatorFactory.validate} reads the GS1 Barcode Syntax
+     * Dictionary from the class path; a native image has to be told to keep it.
+     */
+    @BuildStep
+    NativeImageResourceBuildItem syntaxDictionary() {
+        return new NativeImageResourceBuildItem("io/openepcis/identifiers/validator/gs1/gs1-syntax-dictionary.txt");
+    }
+
+    /**
+     * A {@link ValidationResult} is what an application hands out as JSON; register it and
+     * what it is made of for reflection, so that this works in a native image as well.
+     */
+    @BuildStep
+    ReflectiveClassBuildItem validationResult() {
+        return ReflectiveClassBuildItem.builder(
+                        ValidationResult.class, Finding.class, FindingCode.class, Severity.class,
+                        Element.class, ElementRole.class, IdentifierForm.class)
+                .methods().fields().build();
     }
 }

@@ -136,6 +136,32 @@ validatorFactory.validateIdentifier(url);
 // https://id.gs1.org/01/04012345678901/21/9999
 ```
 
+### Ask why: findings with codes
+
+`validateIdentifier` answers `true` or throws. `validate` answers with a `ValidationResult` that says why: findings
+with a stable code, a severity (`ERROR` or `WARNING`), the AI concerned and the document the rule was read from. It
+never throws for a bad identifier, needs no GCP length, and also reads GS1 element strings.
+
+```java
+final ValidationResult result = validatorFactory.validate("https://id.gs1.org/01/09521000002159/10/LOT1?17=271231");
+result.isValid();   // true: warnings do not make an identifier invalid
+result.findings();  // [DL_QUERY_DATA_ATTRIBUTES (WARNING): data attributes are not part of an EPCIS identifier ...]
+result.elements();  // [01=09521000002159 (PRIMARY_KEY), 10=LOT1 (KEY_QUALIFIER), 17=271231 (DATA_ATTRIBUTE)]
+
+validatorFactory.validate("https://id.gs1.org/03/09521000002159").has(FindingCode.DL_AI_NOT_PERMITTED); // true
+validatorFactory.validate("(01)09521000002159(21)A1", ValidationContext.builder().epcisCompliant(false).build()).isValid(); // true
+```
+
+Branch on `finding.code()`, never on the message text. `validate` is evaluated by a rule engine on the GS1 Barcode
+Syntax Dictionary (`Gs1IdentifierValidator`); it is independent of `validateIdentifier`, whose answers, exceptions
+and messages are unchanged. What each of the two covers, and where they differ, is listed in
+[validator/CAPABILITIES.md](validator/CAPABILITIES.md).
+
+`validateIdentifier(...)` and the per-key validators are deprecated since 0.9.7 and will be removed in the
+next major version; they answer exactly as before until then. `validatorFactory.usingRuleEngine()` gives a
+factory whose `validateIdentifier(...)` is answered by the rule engine, to compare before moving. The plan
+is in [validator/MIGRATION.md](validator/MIGRATION.md).
+
 ## Convert between URN and Digital Link
 
 Call the static methods on `ConverterUtil`, or create a `Converter` instance if you prefer. Both do the same thing.

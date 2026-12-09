@@ -28,6 +28,9 @@ import io.openepcis.identifiers.validator.core.epcis.noncompliant.GTINWeightAmou
 import io.openepcis.identifiers.validator.core.epcis.noncompliant.GTINWeightValidator;
 import io.openepcis.identifiers.validator.core.epcis.noncompliant.GMNValidator;
 import io.openepcis.identifiers.validator.core.epcis.noncompliant.PartyRoleGlnValidator;
+import io.openepcis.identifiers.validator.findings.IdentifierForm;
+import io.openepcis.identifiers.validator.findings.ValidationResult;
+import io.openepcis.identifiers.validator.gs1.Gs1IdentifierValidator;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -40,18 +43,71 @@ import java.util.Set;
  * <p>This class initializes and holds a collection of validator implementations. It provides a
  * method to validate a given identifier by delegating the validation process to the appropriate
  * validator class.
+ *
+ * <p>Two ways to ask:
+ * <ul>
+ *   <li>{@code validateIdentifier(...)}: the original API. Answers {@code true} or throws; its results,
+ *       exceptions and messages are frozen and come from the per-key validators registered here.</li>
+ *   <li>{@code validate(...)}: answers with a {@link ValidationResult} that says why, as findings with
+ *       stable codes and a severity, and never throws for bad input. It is evaluated by the rule
+ *       engine {@link Gs1IdentifierValidator} on the GS1 Barcode Syntax Dictionary and also reads
+ *       GS1 element strings.</li>
+ * </ul>
+ * The two are independent: neither changes what the other answers. Where they differ, and why, is
+ * listed in {@code validator/CAPABILITIES.md}.
+ *
+ * <p>The original API is deprecated and will be removed in the next major version; the plan is in
+ * {@code validator/MIGRATION.md}. {@link #usingRuleEngine()} gives a factory whose
+ * {@code validateIdentifier(...)} is answered by the rule engine, to compare before moving.
  */
+@SuppressWarnings("removal") // holds the per-key validators until the original API is removed, see validator/MIGRATION.md
 public class ValidatorFactory {
     // Collection of all available validators.
     private final Set<ApplicationIdentifierValidator> validators;
     private final GS1DigitalLinkNormalizer gs1DigitalLinkNormalizer;
     private final DefaultGCPLengthProvider gcpLengthProvider;
+    /** When true, {@code validateIdentifier(...)} is answered by the rule engine. Off unless asked for with {@link #usingRuleEngine()}. */
+    private final boolean ruleEngine;
+
+    /** The rule engine behind {@code validate(...)}; created on first use, so the original API never loads it. */
+    private static final class Engine {
+        private static final Gs1IdentifierValidator INSTANCE =
+                Gs1IdentifierValidator.tolerating(Gs1IdentifierValidator.PARTY_GLN_KEYS);
+    }
 
     public ValidatorFactory(GS1DigitalLinkNormalizer gs1DigitalLinkNormalizer, DefaultGCPLengthProvider gcpLengthProvider) {
+        this(gs1DigitalLinkNormalizer, gcpLengthProvider, false);
+    }
+
+    private ValidatorFactory(GS1DigitalLinkNormalizer gs1DigitalLinkNormalizer, DefaultGCPLengthProvider gcpLengthProvider, boolean ruleEngine) {
         this.validators = new LinkedHashSet<>();
         this.gs1DigitalLinkNormalizer = gs1DigitalLinkNormalizer;
         this.gcpLengthProvider = gcpLengthProvider;
+        this.ruleEngine = ruleEngine;
         initializeValidators();
+    }
+
+    /**
+     * A factory whose {@code validateIdentifier(...)} methods are answered by the rule engine instead of
+     * the per-key validators: {@code true} when {@link #validate(String, ValidationContext)} finds no
+     * error, otherwise a {@link ValidationException} with the message of the first error (an
+     * {@link UnsupportedGS1IdentifierException} when the input is not recognised as an identifier at all).
+     * Warnings do not throw.
+     *
+     * <p>This is a migration aid: a caller can run its own tests against it and see what the engine
+     * decides differently before moving to {@code validate(...)}. This factory itself is not changed,
+     * and nothing uses the rule engine for {@code validateIdentifier(...)} unless it asks here. The known
+     * differences are listed in {@code validator/CAPABILITIES.md} and {@code validator/MIGRATION.md}.
+     *
+     * @return a new factory with the same normalizer and GCP length provider
+     */
+    public ValidatorFactory usingRuleEngine() {
+        return new ValidatorFactory(gs1DigitalLinkNormalizer, gcpLengthProvider, true);
+    }
+
+    /** Whether {@code validateIdentifier(...)} of this factory is answered by the rule engine; false unless made with {@link #usingRuleEngine()}. */
+    public boolean isUsingRuleEngine() {
+        return ruleEngine;
     }
 
     // Initializes all known GS1 identifier validators.
@@ -98,9 +154,19 @@ public class ValidatorFactory {
      * false if that validator’s validate method returns false
      * @throws UnsupportedGS1IdentifierException if no registered validator supports this identifier under the
      *                                           given epcisCompliant setting
+     * @deprecated since 0.9.7, for removal in the next major version. Use {@link #validate(String, ValidationContext)},
+     * which answers with a {@link ValidationResult} instead of {@code true} or an exception:
+     * {@code true} becomes {@link ValidationResult#isValid()}, an exception becomes one or more findings
+     * with a {@link io.openepcis.identifiers.validator.findings.FindingCode} and a message. The mapping of
+     * the former messages to codes and the differences in what is accepted are in {@code validator/MIGRATION.md}.
+     * To compare per caller before moving, see {@link #usingRuleEngine()}.
      */
+    @Deprecated(since = "0.9.7", forRemoval = true)
     public boolean validateIdentifier(final String identifier,
                                       final ValidationContext validationContext) {
+        if (ruleEngine) {
+            return validateWithRuleEngine(identifier, validationContext);
+        }
         // Iterate through all registered validators and check if they support the identifier.
         for (final ApplicationIdentifierValidator validator : validators) {
             if (validator.supportsValidation(identifier, validationContext.isEpcisCompliant())) {
@@ -115,7 +181,15 @@ public class ValidatorFactory {
 
     /**
      * Validate GS1 identifier from Digital Link URI using default ValidationContext.
+     *
+     * @deprecated since 0.9.7, for removal in the next major version. Use {@link #validate(String, ValidationContext)},
+     * which answers with a {@link ValidationResult} instead of {@code true} or an exception:
+     * {@code true} becomes {@link ValidationResult#isValid()}, an exception becomes one or more findings
+     * with a {@link io.openepcis.identifiers.validator.findings.FindingCode} and a message. The mapping of
+     * the former messages to codes and the differences in what is accepted are in {@code validator/MIGRATION.md}.
+     * To compare per caller before moving, see {@link #usingRuleEngine()}.
      */
+    @Deprecated(since = "0.9.7", forRemoval = true)
     public URL validateIdentifier(final URL digitalLink) throws MalformedURLException {
         final URL normalizedUrl = gs1DigitalLinkNormalizer.normalize(digitalLink);
         final String normalizedIdentifier = normalizedUrl.toString();
@@ -132,7 +206,15 @@ public class ValidatorFactory {
 
     /**
      * Validate GS1 identifier from Digital Link URI using custom ValidationContext.
+     *
+     * @deprecated since 0.9.7, for removal in the next major version. Use {@link #validate(String, ValidationContext)},
+     * which answers with a {@link ValidationResult} instead of {@code true} or an exception:
+     * {@code true} becomes {@link ValidationResult#isValid()}, an exception becomes one or more findings
+     * with a {@link io.openepcis.identifiers.validator.findings.FindingCode} and a message. The mapping of
+     * the former messages to codes and the differences in what is accepted are in {@code validator/MIGRATION.md}.
+     * To compare per caller before moving, see {@link #usingRuleEngine()}.
      */
+    @Deprecated(since = "0.9.7", forRemoval = true)
     public URL validateIdentifier(final URL digitalLink,
                                   final ValidationContext context) {
         try {
@@ -159,9 +241,53 @@ public class ValidatorFactory {
      * false if that validator’s validate method returns false
      * @throws UnsupportedGS1IdentifierException if no registered validator supports this identifier under the
      *                                           given epcisCompliant setting
+     * @deprecated for removal in the next major version. Use {@link #validate(String, ValidationContext)} with
+     * {@code ValidationContext.builder().gcpLength(gcpLength).build()}; see {@code validator/MIGRATION.md}.
      */
     @Deprecated(forRemoval = true, since = "1.0.0")
     public boolean validateIdentifier(final String identifier, final int gcpLength) {
         return validateIdentifier(identifier, ValidationContext.builder().gcpLength(gcpLength).build());
+    }
+
+    private static boolean validateWithRuleEngine(final String identifier, final ValidationContext validationContext) {
+        final ValidationResult result = Engine.INSTANCE.validate(identifier, validationContext);
+        if (result.isValid()) {
+            return true;
+        }
+        final String message = result.errors().get(0).message();
+        if (result.form() == IdentifierForm.UNRECOGNIZED) {
+            throw new UnsupportedGS1IdentifierException(message);
+        }
+        throw new ValidationException(message);
+    }
+
+    /**
+     * Validate a GS1 identifier and say why: a GS1 Digital Link URI, an EPC URN or a GS1 element string.
+     *
+     * <p>Uses {@link ValidationContext#defaultContext()}: the identifier is judged as an EPCIS identifier
+     * and check digits are verified. No GCP length is needed.
+     *
+     * @return the findings; {@link ValidationResult#isValid()} is true when none of them is an error
+     */
+    public ValidationResult validate(final String identifier) {
+        return Engine.INSTANCE.validate(identifier, ValidationContext.defaultContext());
+    }
+
+    /**
+     * Validate a GS1 identifier and say why, using the provided options.
+     *
+     * <p>Unlike {@link #validateIdentifier(String, ValidationContext)} this never throws for a bad
+     * identifier and does not need a GCP length for a Digital Link URI; when one is given it is checked.
+     * The party GLNs 410 to 413 in key position of a Digital Link URI, which are no primary key by the
+     * GS1 Barcode Syntax Dictionary but have always been validated here, are reported as a warning
+     * (and need {@code epcisCompliant(false)}, as before). For the strict reading use
+     * {@link Gs1IdentifierValidator#strict()}.
+     *
+     * @param identifier        a GS1 Digital Link URI, an EPC URN or a GS1 element string
+     * @param validationContext the validation flags; {@code null} means the defaults
+     * @return the findings; {@link ValidationResult#isValid()} is true when none of them is an error
+     */
+    public ValidationResult validate(final String identifier, final ValidationContext validationContext) {
+        return Engine.INSTANCE.validate(identifier, validationContext);
     }
 }

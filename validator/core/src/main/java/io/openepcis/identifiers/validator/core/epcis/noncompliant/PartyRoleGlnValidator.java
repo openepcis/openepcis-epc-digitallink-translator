@@ -45,7 +45,14 @@ import static io.openepcis.constants.ApplicationIdentifierConstants.SHIP_TO_AI_U
  * a ship-to GLN), hence this class lives with the other Digital-Link-only identifiers and
  * declines any URN outright. GS1's resolver-description schema does permit all five in
  * {@code supportedPrimaryKeys}, which is why the resolver needs to resolve them.
+ *
+ * @deprecated since 0.9.7, for removal in the next major version, together with the original
+ * {@code ValidatorFactory.validateIdentifier(...)} API. Use
+ * {@link io.openepcis.identifiers.validator.ValidatorFactory#validate(String, io.openepcis.identifiers.validator.ValidationContext)},
+ * which answers with findings (code, severity, message) for every key type; see {@code validator/MIGRATION.md}.
  */
+@Deprecated(since = "0.9.7", forRemoval = true)
+@SuppressWarnings("removal") // implements the interface that goes with it
 public class PartyRoleGlnValidator implements ApplicationIdentifierValidator {
 
     /** AI prefix -> role name used in validation messages, in AI order. */
