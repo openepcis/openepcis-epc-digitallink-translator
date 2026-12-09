@@ -17,6 +17,11 @@ package io.openepcis.identifiers.validator.core;
 
 import io.openepcis.core.exception.ValidationException;
 
+/**
+ * @deprecated since 0.9.7, for removal in the next major version. No replacement: unused, a leftover of the per-key
+ * validators, see {@code validator/MIGRATION.md}.
+ */
+@Deprecated(since = "0.9.7", forRemoval = true)
 public interface PatternValidator {
 
   // Validate the URN against each of the Pattern populated in urnPatterns()

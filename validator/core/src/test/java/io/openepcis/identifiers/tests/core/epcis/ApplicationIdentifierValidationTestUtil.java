@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Assertions;
 /**
  * Utility for asserting validity or invalidity of GS1 application identifiers.
  */
-@SuppressWarnings("removal") // tests the original API, which stays until it is removed
 public class ApplicationIdentifierValidationTestUtil {
 
   private ApplicationIdentifierValidationTestUtil() {

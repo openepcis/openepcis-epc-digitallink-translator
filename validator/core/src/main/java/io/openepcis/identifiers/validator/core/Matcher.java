@@ -20,6 +20,11 @@ import io.openepcis.identifiers.validator.ValidationContext;
 
 import java.util.regex.Pattern;
 
+/**
+ * @deprecated since 0.9.7, for removal in the next major version. No replacement: internal to the per-key
+ * validators, see {@code validator/MIGRATION.md}.
+ */
+@Deprecated(since = "0.9.7", forRemoval = true)
 public class Matcher {
     private final Pattern compiledPattern;
     private final String message;

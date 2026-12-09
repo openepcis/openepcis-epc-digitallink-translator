@@ -157,10 +157,20 @@ Syntax Dictionary (`Gs1IdentifierValidator`); it is independent of `validateIden
 and messages are unchanged. What each of the two covers, and where they differ, is listed in
 [validator/CAPABILITIES.md](validator/CAPABILITIES.md).
 
-`validateIdentifier(...)` and the per-key validators are deprecated since 0.9.7 and will be removed in the
-next major version; they answer exactly as before until then. `validatorFactory.usingRuleEngine()` gives a
-factory whose `validateIdentifier(...)` is answered by the rule engine, to compare before moving. The plan
-is in [validator/MIGRATION.md](validator/MIGRATION.md).
+`validateIdentifier(...)` stays and answers exactly as before. The per-key validator classes behind it
+(`ApplicationIdentifierValidator`, `SGTINValidator` and so on, with their helpers) are deprecated since 0.9.7:
+from the next release on `validateIdentifier(...)` is answered by the rule engine. To try that now:
+
+```java
+try {
+    validatorFactory.usingRuleEngine().validateIdentifier(identifier, context);
+} catch (ValidationException e) {
+    // e.getMessage() is the first error; the exception carries all findings
+    ValidationFindings.of(e).ifPresent(result -> result.errors().forEach(f -> log(f.code(), f.message())));
+}
+```
+
+The plan is in [validator/MIGRATION.md](validator/MIGRATION.md).
 
 ## Convert between URN and Digital Link
 

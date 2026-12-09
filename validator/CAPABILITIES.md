@@ -116,7 +116,7 @@ All of them are refused when `epcisCompliant` is `true`, by both.
 | CHK-01 | GS1 mod-10 check digit of GTIN, SSCC, GLN (414, 417, 410 to 413, 415), GSIN, GRAI, GSRN, GDTI, GCN in a Digital Link URI; switched off with `validateCheckDigit(false)` | both | `CHECK_DIGIT_INVALID`; also for 8006 and 8017 and in element strings | capabilities.tsv |
 | CHK-02 | Check character pair of a GMN | both | `CHECK_CHARACTER_PAIR_INVALID` | capabilities.tsv |
 | CHK-03 | Lengths and character sets: digits only where the key is numeric, GS1 character set 82 for serial, lot and the like; percent-encoded characters are accepted | both | `AI_VALUE_LENGTH`, `AI_VALUE_CHARSET`; values are percent-decoded before they are judged | capabilities.tsv |
-| CHK-04 | The check character pair algorithm itself, against GS1's reference vectors | `CheckCharacterPairValidator` | uses the same class | `CheckCharacterPairValidatorTest` |
+| CHK-04 | The check character pair algorithm itself, against GS1's reference vectors | `CheckCharacterPairValidator` | `gs1.CheckCharacterPair`, its own implementation | `CheckCharacterPairValidatorTest`, `CheckCharacterPairTest` (both on the same values, same verdict and words) |
 
 ## GCP length
 
