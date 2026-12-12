@@ -94,4 +94,18 @@ class Gs1UriEscapeTest {
         Gs1UriEscape.escapeRawInUrn("urn:epc:id:sgtin:234567.1890123./19:;<=>?AZ_az"));
     assertEquals("urn:epc:id:sgtin:234567.1890123.A%2FB", Gs1UriEscape.escapeRawInUrn("urn:epc:id:sgtin:234567.1890123.A%2FB"));
   }
+
+    @org.junit.jupiter.api.Test
+    void nonAsciiRoundTripsAsUtf8() {
+        final String dl = "https://id.gs1.org/01/09521234000013/21/A%C3%A9%F0%9F%93%A6";
+        org.junit.jupiter.api.Assertions.assertEquals("A\u00e9\uD83D\uDCE6", Gs1UriEscape.decodeAll("A%C3%A9%F0%9F%93%A6"));
+        org.junit.jupiter.api.Assertions.assertEquals(dl, Gs1UriEscape.toDigitalLinkForm(dl));
+        org.junit.jupiter.api.Assertions.assertEquals(dl, Gs1UriEscape.toDigitalLinkForm(Gs1UriEscape.toDigitalLinkForm(dl)));
+    }
+
+    @org.junit.jupiter.api.Test
+    void invalidUtf8StaysAsWritten() {
+        org.junit.jupiter.api.Assertions.assertEquals("A%C3B", Gs1UriEscape.decodeAll("A%C3B"));
+        org.junit.jupiter.api.Assertions.assertEquals("A%FFB", Gs1UriEscape.decodeAll("A%FFB"));
+    }
 }

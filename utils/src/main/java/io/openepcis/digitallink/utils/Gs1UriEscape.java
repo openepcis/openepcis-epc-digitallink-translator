@@ -93,18 +93,17 @@ public class Gs1UriEscape {
         }
         final String raw = decode(urnValue);
         final StringBuilder out = new StringBuilder(raw.length());
-        for (int i = 0; i < raw.length(); i++) {
-            final char c = raw.charAt(i);
-            if (isDigitalLinkPlain(c)) {
-                out.append(c);
-            } else if (c < 0x80) {
-                appendTriplet(out, c);
+        raw.codePoints().forEach(cp -> {
+            if (cp < 0x80 && isDigitalLinkPlain((char) cp)) {
+                out.append((char) cp);
+            } else if (cp < 0x80) {
+                appendTriplet(out, (char) cp);
             } else {
-                for (final byte b : String.valueOf(c).getBytes(StandardCharsets.UTF_8)) {
+                for (final byte b : new String(Character.toChars(cp)).getBytes(StandardCharsets.UTF_8)) {
                     appendTriplet(out, (char) (b & 0xFF));
                 }
             }
-        }
+        });
         return out.toString();
     }
 
@@ -189,24 +188,41 @@ public class Gs1UriEscape {
 
     private static final Pattern AI = Pattern.compile("\\d{2,4}");
 
-    // Decode ANY %XX triplet to its character: the reading of a GS1 Digital Link value, where
-    // every character may be percent-encoded. EPC URNs use only the TDS triplets ({@link #decode}).
+    // Decode ANY %XX triplet: the reading of a GS1 Digital Link value, where every character may be
+    // percent-encoded. A run of triplets is read as UTF-8 (RFC 3986 2.5), the encoding
+    // toDigitalLinkValue writes, so decoding and encoding are inverse also outside the GS1 set 82.
+    // A run that is not valid UTF-8 stays as written. EPC URNs use only the TDS triplets ({@link #decode}).
     public static String decodeAll(final String value) {
         if (StringUtils.isBlank(value) || !value.contains("%")) {
             return value;
         }
         final StringBuilder out = new StringBuilder(value.length());
-        for (int i = 0; i < value.length(); i++) {
-            final char c = value.charAt(i);
-            // A valid triplet needs '%' plus two hex digits following it
-            if (c == '%' && i + 2 < value.length() && isHex(value.charAt(i + 1)) && isHex(value.charAt(i + 2))) {
-                out.append((char) Integer.parseInt(value.substring(i + 1, i + 3), 16)); // decoded char
-                i += 2; // skip the next two characters
+        int i = 0;
+        while (i < value.length()) {
+            if (isTriplet(value, i)) {
+                final int start = i;
+                final java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                while (isTriplet(value, i)) {
+                    bytes.write(Integer.parseInt(value.substring(i + 1, i + 3), 16));
+                    i += 3;
+                }
+                try {
+                    out.append(StandardCharsets.UTF_8.newDecoder()
+                        .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                        .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+                        .decode(java.nio.ByteBuffer.wrap(bytes.toByteArray())));
+                } catch (java.nio.charset.CharacterCodingException e) {
+                    out.append(value, start, i);
+                }
             } else {
-                out.append(c);
+                out.append(value.charAt(i++));
             }
         }
         return out.toString();
+    }
+
+    private static boolean isTriplet(final String value, final int i) {
+        return i + 2 < value.length() && value.charAt(i) == '%' && isHex(value.charAt(i + 1)) && isHex(value.charAt(i + 2));
     }
 
     // True for a hexadecimal digit (both cases), used to recognise a %XX triplet
