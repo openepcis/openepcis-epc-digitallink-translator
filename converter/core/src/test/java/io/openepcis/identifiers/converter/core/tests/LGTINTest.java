@@ -59,8 +59,8 @@ public class LGTINTest {
     // LGTIN Fixes - Valid LGTIN
     assertEquals("https://id.gs1.org/01/04023333020008/10/2019-10-07", converter.toURIForClassLevelIdentifier("urn:epc:class:lgtin:4023333.002000.2019-10-07"));
     assertEquals("https://id.gs1.org/01/12345678901248/10/1234", converter.toURIForClassLevelIdentifier("urn:epc:class:lgtin:234567.1890124.1234"));
-    assertEquals("https://id.gs1.org/01/74384738478344/10/8484892%", converter.toURIForClassLevelIdentifier("urn:epc:class:lgtin:4384738478.734.8484892%"));
-    assertEquals("https://id.gs1.org/01/12345678901231/10/!\"%&'()*+,-./19:;<=>", converter.toURIForClassLevelIdentifier("urn:epc:class:lgtin:2345678901.123.!\"%&'()*+,-./19:;<=>"));
+    assertEquals("https://id.gs1.org/01/74384738478344/10/8484892%25", converter.toURIForClassLevelIdentifier("urn:epc:class:lgtin:4384738478.734.8484892%"));
+    assertEquals("https://id.gs1.org/01/12345678901231/10/%21%22%25%26%27%28%29%2A%2B%2C-.%2F19%3A%3B%3C%3D%3E", converter.toURIForClassLevelIdentifier("urn:epc:class:lgtin:2345678901.123.!\"%&'()*+,-./19:;<=>"));
 
     // LGTIN URI with LGTIN less than 14 digit
     lgtin = "https://id.gs1.org/01/1234567890123/10/9999";
@@ -121,7 +121,7 @@ public class LGTINTest {
             .toURNForClassLevelIdentifier("https://id.gs1.org/01/49557283728732/10//8484892%")
             .get("asURN"));
     assertEquals(
-        "https://id.gs1.org/01/74384738478344/10/8484892%",
+        "https://id.gs1.org/01/74384738478344/10/8484892%25",
         converter.toURIForClassLevelIdentifier("urn:epc:class:lgtin:4384738478.734.8484892%"));
     assertEquals(
         "urn:epc:class:lgtin:2475775757.157.488484",

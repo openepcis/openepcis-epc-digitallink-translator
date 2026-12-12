@@ -58,7 +58,7 @@ public class CPITest {
     assertEquals("https://id.gs1.org/8010/381366783201294-5A/8011/489332", converter.toURI("urn:epc:id:cpi:3813667.83201294-5A.489332"));
     assertEquals("https://id.gs1.org/8010/123456789012345/8011/1111", converter.toURI("urn:epc:id:cpi:123456.789012345.1111"));
     assertEquals("https://id.gs1.org/8010/0614141123ABC/8011/123456789", converter.toURI("urn:epc:id:cpi:0614141.123ABC.123456789"));
-    assertEquals("https://id.gs1.org/8010/6282274234748947//8011/94304", converter.toURI("urn:epc:id:cpi:6282274.234748947/.94304"));
+    assertEquals("https://id.gs1.org/8010/6282274234748947%2F/8011/94304", converter.toURI("urn:epc:id:cpi:6282274.234748947/.94304"));
     assertEquals("https://id.gs1.org/8010/061414111111111111111-A%23%2F/8011/1234", converter.toURI("urn:epc:id:cpi:0614141.11111111111111-A%23%2F.1234"));
 
     // Invlaid characters in CPI URI
@@ -94,7 +94,7 @@ public class CPITest {
         "urn:epc:id:cpi:4748374./23748#94/.94304",
         converter.toURN("https://id.gs1.org/8010/4748374/23748#94//8011/94304", 7).get("asURN"));
     assertEquals(
-        "urn:epc:id:cpi:30056867.890#1294-5A.4893",
+        "urn:epc:id:cpi:30056867.890%231294-5A.4893",
         converter.toURN("https://id.gs1.org/8010/30056867890#1294-5A/8011/4893").get("asURN"));
     assertEquals(
             "urn:epc:id:cpi:0614141.11111111111111-A%23%2F.1234",
@@ -183,7 +183,7 @@ public class CPITest {
 
     // Valid class level CPI URN
     assertEquals(
-        "https://id.gs1.org/8010/8585885039434/38",
+        "https://id.gs1.org/8010/8585885039434%2F38",
         converter.toURIForClassLevelIdentifier("urn:epc:idpat:cpi:858588503943.4/38.*"));
     assertEquals(
         "https://id.gs1.org/8010/43848374387483",

@@ -16,6 +16,7 @@
 package io.openepcis.identifiers.validator.core.epcis.compliant;
 
 import io.openepcis.core.exception.ValidationException;
+import io.openepcis.digitallink.utils.Gs1UriEscape;
 import io.openepcis.identifiers.validator.ValidationContext;
 import io.openepcis.identifiers.validator.core.ApplicationIdentifierValidator;
 import io.openepcis.identifiers.validator.core.Matcher;
@@ -62,12 +63,11 @@ public class GDTIValidator implements ApplicationIdentifierValidator {
                     @Override
                     public void validate(final String urn) throws ValidationException {
                         super.validate(urn);
-                        String gdti;
-                        if (urn.indexOf(".", urn.indexOf(".") + 1) == -1) {
-                            gdti = urn.substring(urn.indexOf(GDTI_AI_URN_PREFIX) + GDTI_AI_URN_PREFIX.length());
-                        } else {
-                            gdti = urn.substring(urn.indexOf(GDTI_AI_URN_PREFIX) + GDTI_AI_URN_PREFIX.length(), urn.lastIndexOf("."));
-                        }
+                        // GCP and document type end at the second dot; the serial may carry dots of its own
+                        final int start = urn.indexOf(GDTI_AI_URN_PREFIX) + GDTI_AI_URN_PREFIX.length();
+                        final int firstDot = urn.indexOf('.', start);
+                        final int secondDot = firstDot == -1 ? -1 : urn.indexOf('.', firstDot + 1);
+                        final String gdti = secondDot == -1 ? urn.substring(start) : urn.substring(start, secondDot);
 
                         // GDTI length should be 13 digits
                         if (gdti.length() != 13) {
@@ -228,6 +228,9 @@ public class GDTIValidator implements ApplicationIdentifierValidator {
         // Determine identifier type directly from the provided identifier
         boolean isUrn = identifier.contains(GDTI_AI_URN_PREFIX);
 
+        // Validate the value as its characters, not as their escapes: URN triplets and Digital Link percent-encoding are decoded
+        final String normalized = Gs1UriEscape.forValidation(identifier, isUrn);
+
         // For URNs, class-level is determined by checking for GDTI.
         // For Digital Link URIs, extract the numeric segment after "/253/" and if its length is exactly
         // 13, it's class-level.
@@ -261,9 +264,9 @@ public class GDTIValidator implements ApplicationIdentifierValidator {
         // Iterate over the chosen matchers and validate the identifier.
         for (Matcher m : matchers) {
             if (isUrn) {
-                m.validate(identifier);
+                m.validate(normalized);
             } else {
-                m.validate(identifier, validationContext);
+                m.validate(normalized, validationContext);
             }
         }
 

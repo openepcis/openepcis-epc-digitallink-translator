@@ -66,7 +66,7 @@ public class SGLNTest {
         "https://id.gs1.org/414/1234567890111/254/1111",
         converter.toURI("urn:epc:id:sgln:1234567890.11.1111"));
     assertEquals(
-        "https://id.gs1.org/414/4374736473640/254/\"%&'()*+,-./19:;<=>?",
+        "https://id.gs1.org/414/4374736473640/254/%22%25%26%27%28%29%2A%2B%2C-.%2F19%3A%3B%3C%3D%3E%3F",
         converter.toURI("urn:epc:id:sgln:437473647364..\"%&'()*+,-./19:;<=>?"));
     assertEquals(
         "https://id.gs1.org/414/4374736473640", converter.toURI("urn:epc:id:sgln:437473647364..0"));

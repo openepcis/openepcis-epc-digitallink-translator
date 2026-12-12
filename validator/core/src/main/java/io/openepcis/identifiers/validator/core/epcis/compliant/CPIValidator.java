@@ -214,7 +214,7 @@ public class CPIValidator implements ApplicationIdentifierValidator {
         boolean isUrn = identifier.contains(CPI_AI_URN_PREFIX);
 
         // Normalize the identifiers by converting and escaping the special characters in the URN and URI identifiers
-        final String normalized = Gs1UriEscape.decode(identifier);
+        final String normalized = Gs1UriEscape.forValidation(identifier, isUrn);
 
         // For URNs, use CLASS_URN_PART; for URIs, if it has CPI_URI_PART without CPI_URI_SERIAL_PART,
         // it's non‑class-level.

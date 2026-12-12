@@ -65,10 +65,10 @@ public class SGTINTest {
         "https://id.gs1.org/01/12345678901231/21/9999",
         converter.toURI("urn:epc:id:sgtin:234567890.1123.9999"));
     assertEquals(
-        "https://id.gs1.org/01/12345678901231/21/!\"%&'()*+,-./",
+        "https://id.gs1.org/01/12345678901231/21/%21%22%25%26%27%28%29%2A%2B%2C-.%2F",
         converter.toURI("urn:epc:id:sgtin:234567.1890123.!\"%&'()*+,-./"));
     assertEquals(
-        "https://id.gs1.org/01/12345678901231/21//19:;<=>?AZ_az",
+        "https://id.gs1.org/01/12345678901231/21/%2F19%3A%3B%3C%3D%3E%3FAZ_az",
         converter.toURI("urn:epc:id:sgtin:234567.1890123./19:;<=>?AZ_az"));
     assertEquals(
         "https://id.gs1.org/01/73875837843740/21/9302932",
@@ -78,7 +78,7 @@ public class SGTINTest {
         converter.toURI("urn:epc:id:sgtin:387583784374.7.9302932"));
 
     // SGTIN with URL safe characters
-    assertEquals("https://id.gs1.org/01/80614141123458/21/6789%2F%26%25%22!%3F()",
+    assertEquals("https://id.gs1.org/01/80614141123458/21/6789%2F%26%25%22%21%3F%28%29",
             converter.toURI("urn:epc:id:sgtin:0614141.812345.6789%2F%26%25%22!%3F()"));
 
     // SGTIN URI with SGTIN less than 14 digit

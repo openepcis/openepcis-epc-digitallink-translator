@@ -61,7 +61,7 @@ public class GIAITest {
     assertEquals(
         "https://id.gs1.org/8004/8394958495850", converter.toURI("urn:epc:id:giai:839495849585.0"));
     assertEquals(
-        "https://id.gs1.org/8004/8394958495850!\"/%_",
+        "https://id.gs1.org/8004/8394958495850%21%22%2F%25_",
         converter.toURI("urn:epc:id:giai:839495849585.0!\"/%_"));
 
     // GIAI with invalid URI format
@@ -90,7 +90,7 @@ public class GIAITest {
         "urn:epc:id:giai:357595.8495850!\"/%_",
         converter.toURN("https://id.gs1.org/8004/3575958495850!\"/%_").get("asURN"));
     assertEquals(
-        "urn:epc:id:giai:732487.8;><=?",
+        "urn:epc:id:giai:732487.8;%3E%3C=%3F",
         converter.toURN("https://id.gs1.org/8004/7324878;><=?").get("asURN"));
     assertEquals(
         "urn:epc:id:giai:42512183..SENSOR.TR-07-AVE-583:1",

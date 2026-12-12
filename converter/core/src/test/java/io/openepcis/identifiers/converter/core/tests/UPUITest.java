@@ -51,14 +51,14 @@ class UPUITest {
 
     // Valid UPUI
     assertEquals("https://id.gs1.org/01/12345678901231/235/1111ANC", converter.toURI("urn:epc:id:upui:234567.1890123.1111ANC"));
-    assertEquals("https://id.gs1.org/01/78574584574857/235/!\"%&'()*+,-./", converter.toURI("urn:epc:id:upui:857458457485.7.!\"%&'()*+,-./"));
-    assertEquals("https://id.gs1.org/01/57875874837438/235/19:;<=>?AZ_az", converter.toURI("urn:epc:id:upui:787587.5483743.19:;<=>?AZ_az"));
+    assertEquals("https://id.gs1.org/01/78574584574857/235/%21%22%25%26%27%28%29%2A%2B%2C-.%2F", converter.toURI("urn:epc:id:upui:857458457485.7.!\"%&'()*+,-./"));
+    assertEquals("https://id.gs1.org/01/57875874837438/235/19%3A%3B%3C%3D%3E%3FAZ_az", converter.toURI("urn:epc:id:upui:787587.5483743.19:;<=>?AZ_az"));
     assertEquals("https://id.gs1.org/01/78578348384737/235/8398439", converter.toURI("urn:epc:id:upui:857834.7838473.8398439"));
 
     // UPUI with percent encoded characters
-    assertEquals("https://id.gs1.org/01/78578348384737/235/51qIgY)%3C%26Jp3*j7'SDB",
+    assertEquals("https://id.gs1.org/01/78578348384737/235/51qIgY%29%3C%26Jp3%2Aj7%27SDB",
             converter.toURI("urn:epc:id:upui:8578348.738473.51qIgY)%3C%26Jp3*j7'SDB"));
-    assertEquals("https://id.gs1.org/01/57875874837438/235/51qIgY)%253C%2526Jp3*j7'SDB%253C%252",
+    assertEquals("https://id.gs1.org/01/57875874837438/235/51qIgY%29%253C%2526Jp3%2Aj7%27SDB%253C%252",
             converter.toURI("urn:epc:id:upui:7875874.583743.51qIgY)%253C%2526Jp3*j7'SDB%253C%252"));
 
     // UPUI URI with less than 14 digits
@@ -92,7 +92,7 @@ class UPUITest {
             .toURN("https://id.gs1.org/01/78574584574857/235/!\"%&'()*+,-./", 12)
             .get("asURN"));
     assertEquals(
-        "urn:epc:id:upui:787587.5483743.19:;<=>?AZ_az",
+        "urn:epc:id:upui:787587.5483743.19:;%3C=%3E%3FAZ_az",
         converter.toURN("https://id.gs1.org/01/57875874837438/235/19:;<=>?AZ_az", 6).get("asURN"));
     assertEquals(
         "urn:epc:id:upui:93594438.84737.8398439",
