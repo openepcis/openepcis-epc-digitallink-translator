@@ -63,7 +63,7 @@ class EngineCorpusTest {
         final Boolean legacyValid = LEGACY_VALID.get(row.input().key());
         assertTrue(legacyValid != null, () -> "row is not in the legacy golden file: " + row.input());
 
-        final ValidationResult result = FACTORY.validate(row.input().identifier(), row.input().context());
+        final ValidationResult result = FACTORY.analyzeIdentifier(row.input().identifier(), row.input().context());
         // throws when the two disagree without a reason
         final String actual = CorpusTool.expected(row.input(), result, legacyValid);
         assertEquals(String.join("\t", row.columns()), actual, () -> "engine changed its answer for " + row.input() + ": " + result.findings());

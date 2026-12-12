@@ -22,6 +22,11 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
+/**
+ * @deprecated since 0.9.7, for removal in the next major version. No replacement: only the per-key validators use it; {@code ValidatorFactory.analyzeIdentifier(...)} decodes
+ * percent-encoding itself.
+ */
+@Deprecated(since = "0.9.7", forRemoval = true)
 public class Gs1UriEscape {
     // EPC TDS "URI Form" triplets that each stand for ONE logical character. It contains both:
     //   CSET-82 (X): " % & / < > ?   ->  %22 %25 %26 %2F %3C %3E %3F

@@ -37,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The extension in a running Quarkus application: {@code ValidatorFactory} is injectable
  * without the application declaring it, and both of its APIs answer.
  */
-@SuppressWarnings("removal") // also calls the original API on the injected bean
 class ValidatorExtensionTest {
 
     /** What an application brings along: the GCP length provider the producer asks for. */
@@ -67,8 +66,8 @@ class ValidatorExtensionTest {
 
     @Test
     void theFindingsApiAnswers() {
-        assertTrue(validatorFactory.validate("https://id.gs1.org/01/09521000002159/21/A1").isValid());
-        final ValidationResult result = validatorFactory.validate("https://id.gs1.org/03/09521000002159");
+        assertTrue(validatorFactory.analyzeIdentifier("https://id.gs1.org/01/09521000002159/21/A1").isValid());
+        final ValidationResult result = validatorFactory.analyzeIdentifier("https://id.gs1.org/03/09521000002159");
         assertFalse(result.isValid());
         assertTrue(result.has(FindingCode.DL_AI_NOT_PERMITTED));
     }

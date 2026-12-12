@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the full CSET 82 repertoire, and the 99-character maximum).
  */
 @DisplayName("GS1 alphanumeric check character pair")
+@SuppressWarnings("removal") // tests the original helper, which stays until it is removed
 class CheckCharacterPairValidatorTest {
 
     private static final String NAME = "GMN";

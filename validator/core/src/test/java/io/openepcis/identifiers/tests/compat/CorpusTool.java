@@ -47,7 +47,7 @@ public final class CorpusTool {
         final ValidatorFactory factory = new ValidatorFactory(new GS1DigitalLinkNormalizer(), DefaultGCPLengthProvider.getInstance());
         final List<String> lines = new ArrayList<>();
         for (final Corpus.Row row : Corpus.read(Corpus.LEGACY_GOLDEN)) {
-            final ValidationResult result = factory.validate(row.input().identifier(), row.input().context());
+            final ValidationResult result = factory.analyzeIdentifier(row.input().identifier(), row.input().context());
             lines.add(row.input().key() + "\t" + expected(row.input(), result, "true".equals(row.columns()[0])));
         }
         Files.write(Path.of(args[0]), lines);

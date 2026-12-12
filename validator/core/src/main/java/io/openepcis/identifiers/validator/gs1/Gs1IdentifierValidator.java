@@ -15,10 +15,8 @@
  */
 package io.openepcis.identifiers.validator.gs1;
 
-import io.openepcis.core.exception.ValidationException;
 import io.openepcis.digitallink.utils.Gs1CheckDigit;
 import io.openepcis.identifiers.validator.ValidationContext;
-import io.openepcis.identifiers.validator.core.util.CheckCharacterPairValidator;
 import io.openepcis.identifiers.validator.findings.Element;
 import io.openepcis.identifiers.validator.findings.ElementRole;
 import io.openepcis.identifiers.validator.findings.Finding;
@@ -224,10 +222,9 @@ public final class Gs1IdentifierValidator {
                                 name + " ends in a check character pair and cannot be shorter than that: \"" + part + "\".",
                                 Sources.SYNTAX_DICTIONARY));
                     } else if (ctx.isValidateCheckDigit()) {
-                        try {
-                            CheckCharacterPairValidator.validate(part, name);
-                        } catch (ValidationException e) {
-                            findings.add(Finding.error(FindingCode.CHECK_CHARACTER_PAIR_INVALID, spec.ai(), e.getMessage() + ".",
+                        final String problem = CheckCharacterPair.problem(part, name);
+                        if (problem != null) {
+                            findings.add(Finding.error(FindingCode.CHECK_CHARACTER_PAIR_INVALID, spec.ai(), problem + ".",
                                     Sources.SYNTAX_DICTIONARY));
                         }
                     }

@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.function.BiPredicate;
 
 /**
- * The reasons for which the rule engine ({@code ValidatorFactory.validate}) may answer
+ * The reasons for which the rule engine ({@code ValidatorFactory.analyzeIdentifier}) may answer
  * differently from the original API ({@code ValidatorFactory.validateIdentifier}) on the
  * same input. Every row of the corpus on which the two disagree must fall under one of
  * these, and the reason must demonstrably apply to it; anything else fails the build.

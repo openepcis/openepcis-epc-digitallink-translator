@@ -8,7 +8,7 @@ There are two ways to ask the validator, and every item is checked against both:
 
 - the **original API**, `ValidatorFactory.validateIdentifier(...)`: answers `true` or throws. It runs the per-key
   validators in `core/epcis/compliant` and `core/epcis/noncompliant`, which are unchanged.
-- the **rule engine**, `ValidatorFactory.validate(...)`: answers with a `ValidationResult` holding findings with a
+- the **rule engine**, `ValidatorFactory.analyzeIdentifier(...)`: answers with a `ValidationResult` holding findings with a
   stable code and a severity, and never throws for bad input. It is driven by the GS1 Barcode Syntax Dictionary
   (release 2026-01-27, bundled as `gs1-syntax-dictionary.txt`) and reads Digital Link URIs, EPC URNs and GS1
   element strings through one parser into one model.
@@ -31,9 +31,9 @@ In the tables below, "both" means the original API and the rule engine give the 
 
 | ID | Capability | Original API | Rule engine | Proved by |
 |---|---|---|---|---|
-| API-01 | Validate an identifier given as a string; the kind of identifier is worked out from its content; an identifier nobody recognises is refused | `validateIdentifier(String, ValidationContext)`: first validator whose `supportsValidation` matches; `UnsupportedGS1IdentifierException` "Identifier did not match any GS1 identifiers format: ..." when none does | `validate(String)`, `validate(String, ValidationContext)`: `IDENTIFIER_FORM_UNRECOGNIZED`, `DL_NO_PRIMARY_KEY` | capabilities.tsv |
-| API-02 | Validate a Digital Link given as `URL`, with the GCP length looked up in the bundled prefix list; returns the normalised URL | `validateIdentifier(URL)` | no counterpart needed: `validate(String)` needs no GCP length | `LegacyApiCompatibilityTest` |
-| API-03 | Validate a Digital Link given as `URL` with explicit options; any failure is wrapped in `ValidationException("Invalid GS1 Digital Link URI: ...", cause)` | `validateIdentifier(URL, ValidationContext)` | `validate(String, ValidationContext)` | `LegacyApiCompatibilityTest` |
+| API-01 | Validate an identifier given as a string; the kind of identifier is worked out from its content; an identifier nobody recognises is refused | `validateIdentifier(String, ValidationContext)`: first validator whose `supportsValidation` matches; `UnsupportedGS1IdentifierException` "Identifier did not match any GS1 identifiers format: ..." when none does | `analyzeIdentifier(String)`, `analyzeIdentifier(String, ValidationContext)`: `IDENTIFIER_FORM_UNRECOGNIZED`, `DL_NO_PRIMARY_KEY` | capabilities.tsv |
+| API-02 | Validate a Digital Link given as `URL`, with the GCP length looked up in the bundled prefix list; returns the normalised URL | `validateIdentifier(URL)` | no counterpart needed: `analyzeIdentifier(String)` needs no GCP length | `LegacyApiCompatibilityTest` |
+| API-03 | Validate a Digital Link given as `URL` with explicit options; any failure is wrapped in `ValidationException("Invalid GS1 Digital Link URI: ...", cause)` | `validateIdentifier(URL, ValidationContext)` | `analyzeIdentifier(String, ValidationContext)` | `LegacyApiCompatibilityTest` |
 | API-04 | Deprecated shorthand with a GCP length only | `validateIdentifier(String, int)` | n/a | `LegacyApiCompatibilityTest` |
 | API-05 | Public types used directly by other modules (the converter instantiates the per-key validators): `ApplicationIdentifierValidator` with its two default methods, the 22 `*Validator` classes, `Matcher`, `PatternValidator`, `CheckDigitValidator`, `CheckCharacterPairValidator`, `ValidationContext` and its builder | unchanged | additional types in `findings` and `gs1` | `LegacyApiCompatibilityTest` |
 | API-06 | Exception classes and message texts, which callers show to users or unwrap (`getCause().getMessage()`) | frozen | messages of findings are for humans and may be reworded; codes are the contract | `LegacyApiCompatibilityTest` |
@@ -116,7 +116,7 @@ All of them are refused when `epcisCompliant` is `true`, by both.
 | CHK-01 | GS1 mod-10 check digit of GTIN, SSCC, GLN (414, 417, 410 to 413, 415), GSIN, GRAI, GSRN, GDTI, GCN in a Digital Link URI; switched off with `validateCheckDigit(false)` | both | `CHECK_DIGIT_INVALID`; also for 8006 and 8017 and in element strings | capabilities.tsv |
 | CHK-02 | Check character pair of a GMN | both | `CHECK_CHARACTER_PAIR_INVALID` | capabilities.tsv |
 | CHK-03 | Lengths and character sets: digits only where the key is numeric, GS1 character set 82 for serial, lot and the like; percent-encoded characters are accepted | both | `AI_VALUE_LENGTH`, `AI_VALUE_CHARSET`; values are percent-decoded before they are judged | capabilities.tsv |
-| CHK-04 | The check character pair algorithm itself, against GS1's reference vectors | `CheckCharacterPairValidator` | uses the same class | `CheckCharacterPairValidatorTest` |
+| CHK-04 | The check character pair algorithm itself, against GS1's reference vectors | `CheckCharacterPairValidator` | `gs1.CheckCharacterPair`, its own implementation | `CheckCharacterPairValidatorTest`, `CheckCharacterPairTest` (both on the same values, same verdict and words) |
 
 ## GCP length
 

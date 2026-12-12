@@ -44,7 +44,7 @@ public class ValidatorFactoryProcessor {
     }
 
     /**
-     * The rule engine behind {@code ValidatorFactory.validate} reads the GS1 Barcode Syntax
+     * The rule engine behind {@code ValidatorFactory.analyzeIdentifier} reads the GS1 Barcode Syntax
      * Dictionary from the class path; a native image has to be told to keep it.
      */
     @BuildStep

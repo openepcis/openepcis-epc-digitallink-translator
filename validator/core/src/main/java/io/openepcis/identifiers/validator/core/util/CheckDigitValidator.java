@@ -21,7 +21,13 @@ import static io.openepcis.constants.ApplicationIdentifierConstants.*;
 
 /**
  * Utility for validating GS1 AI check digits in Digital Link URIs.
+ *
+ * @deprecated since 0.9.7, for removal in the next major version. It checks the check digit inside a Digital Link URI for the
+ * per-key validators and goes with them. For a check digit as such use
+ * {@link io.openepcis.digitallink.utils.Gs1CheckDigit}; for an identifier use
+ * {@code ValidatorFactory.analyzeIdentifier(...)}, which reports {@code CHECK_DIGIT_INVALID}.
  */
+@Deprecated(since = "0.9.7", forRemoval = true)
 public class CheckDigitValidator {
     private static void validate(final String uri, final String aiPrefix, final int payloadLength, final String elementName) {
         final int idx = uri.indexOf(aiPrefix);
