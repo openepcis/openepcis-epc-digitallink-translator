@@ -234,7 +234,7 @@ public class SGTINValidator implements ApplicationIdentifierValidator {
         boolean isUrn = identifier.contains(SGTIN_AI_URN_PREFIX);
 
         // Normalize the identifiers by converting and escaping the special characters in the URN and URI identifiers
-        final String normalized = Gs1UriEscape.decode(identifier);
+        final String normalized = Gs1UriEscape.forValidation(identifier, isUrn);
 
         // For URNs, class-level is determined by checking for CLASS_URN_PART.
         // For Digital Link URIs, extract the numeric segment after "/01/" and if its length is exactly

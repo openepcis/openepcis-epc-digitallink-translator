@@ -59,8 +59,8 @@ class GRAITest {
 
     // Valid GRAI
     assertEquals("https://id.gs1.org/8003/012345678901284ABC", converter.toURI("urn:epc:id:grai:1234567890.12.4ABC"));
-    assertEquals("https://id.gs1.org/8003/01234567890128!\"%&'()*+,-.", converter.toURI("urn:epc:id:grai:123456789012..!\"%&'()*+,-."));
-    assertEquals("https://id.gs1.org/8003/043847837483703:;<>=?AZ_az", converter.toURI("urn:epc:id:grai:438478.374837.3:;<>=?AZ_az"));
+    assertEquals("https://id.gs1.org/8003/01234567890128%21%22%25%26%27%28%29%2A%2B%2C-.", converter.toURI("urn:epc:id:grai:123456789012..!\"%&'()*+,-."));
+    assertEquals("https://id.gs1.org/8003/043847837483703%3A%3B%3C%3E%3D%3FAZ_az", converter.toURI("urn:epc:id:grai:438478.374837.3:;<>=?AZ_az"));
     assertEquals("https://id.gs1.org/8003/012345678901284", converter.toURI("urn:epc:id:grai:123456789012..4"));
 
     // GRAI URI with invalid domain
@@ -79,8 +79,8 @@ class GRAITest {
     assertEquals("urn:epc:id:grai:123456.789012.4ABCD", converter.toURN("https://id.gs1.org/8003/012345678901284ABCD", 6).get("asURN"));
     assertEquals("urn:epc:id:grai:123456.789012.4ABCD", converter.toURN("https://youtube.com.org/8003/012345678901284ABCD", 6).get("asURN"));
     assertEquals("urn:epc:id:grai:1234567890.12.AABC", converter.toURN("https://id.gs1.org/8003/01234567890128AABC", 10).get("asURN"));
-    assertEquals("urn:epc:id:grai:438478.374837.3:;<>=?AZ_az", converter.toURN("https://id.gs1.org/8003/043847837483703:;<>=?AZ_az", 6).get("asURN"));
-    assertEquals("urn:epc:id:grai:123456789012..!\"%&'()*+,-.", converter.toURN("https://id.gs1.org/8003/01234567890128!\"%&'()*+,-.", 12).get("asURN"));
+    assertEquals("urn:epc:id:grai:438478.374837.3:;%3C%3E=%3FAZ_az", converter.toURN("https://id.gs1.org/8003/043847837483703:;<>=?AZ_az", 6).get("asURN"));
+    assertEquals("urn:epc:id:grai:123456789012..!%22%25%26'()*+,-.", converter.toURN("https://id.gs1.org/8003/01234567890128!\"%&'()*+,-.", 12).get("asURN"));
     assertEquals("urn:epc:id:grai:1234567890.12.4", converter.toURN("https://id.gs1.org/8003/012345678901284").get("asURN"));
 
     /** GRAI Class identifier validations */

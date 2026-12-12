@@ -51,8 +51,8 @@ public class GDTITest {
 
         // Valid GDTI
         assertEquals("https://id.gs1.org/253/1234567890128ABC", converter.toURI("urn:epc:id:gdti:1234567890.12.ABC"));
-        assertEquals("https://id.gs1.org/253/1247575784846!", converter.toURI("urn:epc:id:gdti:124757.578484.!"));
-        assertEquals("https://id.gs1.org/253/8934893489494\":?>", converter.toURI("urn:epc:id:gdti:893489348949..\":?>"));
+        assertEquals("https://id.gs1.org/253/1247575784846%21", converter.toURI("urn:epc:id:gdti:124757.578484.!"));
+        assertEquals("https://id.gs1.org/253/8934893489494%22%3A%3F%3E", converter.toURI("urn:epc:id:gdti:893489348949..\":?>"));
         assertEquals("https://id.gs1.org/253/43493494898454", converter.toURI("urn:epc:id:gdti:434934948984..4"));
 
         // GDTI URI with invalid characters
@@ -75,7 +75,7 @@ public class GDTITest {
                 "urn:epc:id:gdti:1234567890.12.A",
                 converter.toURN("https://benelog1.de/253/1234567890128A", 10).get("asURN"));
         assertEquals(
-                "urn:epc:id:gdti:893489348949..\":?>",
+                "urn:epc:id:gdti:893489348949..%22:%3F%3E",
                 converter.toURN("https://id.gs1.org/253/8934893489494\":?>", 12).get("asURN"));
         assertEquals(
                 "urn:epc:id:gdti:434934948984..4",
@@ -84,7 +84,7 @@ public class GDTITest {
                 "urn:epc:id:gdti:124757.578484.!",
                 converter.toURN("https://id.gs1.org/253/1247575784846!", 6).get("asURN"));
         assertEquals(
-                "urn:epc:id:gdti:93589983.9444.8!\"%&\"+",
+                "urn:epc:id:gdti:93589983.9444.8!%22%25%26%22+",
                 converter.toURN("https://id.gs1.org/253/93589983944438!\"%&\"+").get("asURN"));
 
         /** GDTI Class level identifiers conversion */

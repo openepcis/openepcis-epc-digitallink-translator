@@ -134,7 +134,7 @@ public class UPUIValidator implements ApplicationIdentifierValidator {
 
         // Normalize the identifiers by converting and escaping the special characters in the URN and URI identifiers
         // Validation-only; the converter still returns the original (encoded) value
-        final String normalized = Gs1UriEscape.decode(identifier);
+        final String normalized = Gs1UriEscape.forValidation(identifier, isUrn);
 
         // Select the correct matcher list.
         List<Matcher> matchers;

@@ -16,6 +16,7 @@
 package io.openepcis.identifiers.validator.core.epcis.compliant;
 
 import io.openepcis.core.exception.ValidationException;
+import io.openepcis.digitallink.utils.Gs1UriEscape;
 import io.openepcis.identifiers.validator.ValidationContext;
 import io.openepcis.identifiers.validator.core.ApplicationIdentifierValidator;
 import io.openepcis.identifiers.validator.core.Matcher;
@@ -202,6 +203,9 @@ public class GRAIValidator implements ApplicationIdentifierValidator {
         // Determine identifier type directly from the provided identifier
         boolean isUrn = identifier.contains(GRAI_AI_URN_PREFIX);
 
+        // Validate the value as its characters, not as their escapes: URN triplets and Digital Link percent-encoding are decoded
+        final String normalized = Gs1UriEscape.forValidation(identifier, isUrn);
+
         // For URNs, class-level is determined by checking for CLASS_URN_PART.
         // For Digital Link URIs, extract the numeric segment after "/8003/" and if its length is
         // exactly 13, it's class-level.
@@ -235,9 +239,9 @@ public class GRAIValidator implements ApplicationIdentifierValidator {
         // Iterate over the chosen matchers and validate the identifier.
         for (Matcher m : matchers) {
             if (isUrn) {
-                m.validate(identifier);
+                m.validate(normalized);
             } else {
-                m.validate(identifier, validationContext);
+                m.validate(normalized, validationContext);
             }
         }
 

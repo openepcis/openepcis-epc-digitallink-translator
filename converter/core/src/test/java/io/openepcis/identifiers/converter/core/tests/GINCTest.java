@@ -60,10 +60,10 @@ public class GINCTest {
     assertEquals(
         "https://id.gs1.org/401/4849304738473", converter.toURI("urn:epc:id:ginc:484930473847.3"));
     assertEquals(
-        "https://id.gs1.org/401/4849304738473!\"%/%&'()*+,-.:=",
+        "https://id.gs1.org/401/4849304738473%21%22%25%2F%25%26%27%28%29%2A%2B%2C-.%3A%3D",
         converter.toURI("urn:epc:id:ginc:48493047.38473!\"%/%&'()*+,-.:="));
     assertEquals(
-        "https://id.gs1.org/401/4849304738473!\"\"%/%&'()*+,-.:=",
+        "https://id.gs1.org/401/4849304738473%21%22%22%25%2F%25%26%27%28%29%2A%2B%2C-.%3A%3D",
         converter.toURI("urn:epc:id:ginc:48493047.38473!\"\"%/%&'()*+,-.:="));
 
     // GINC less than GCP Length

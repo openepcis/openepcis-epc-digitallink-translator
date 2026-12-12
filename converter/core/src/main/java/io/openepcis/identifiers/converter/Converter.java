@@ -17,6 +17,8 @@ package io.openepcis.identifiers.converter;
 
 import io.openepcis.core.exception.UnsupportedGS1IdentifierException;
 import io.openepcis.core.exception.ValidationException;
+import io.openepcis.digitallink.utils.Gs1UriEscape;
+import io.openepcis.identifiers.converter.constants.ConstantDigitalLinkTranslatorInfo;
 import io.openepcis.identifiers.converter.core.*;
 import org.apache.commons.lang3.StringUtils;
 
@@ -44,6 +46,16 @@ import java.util.concurrent.CompletionStage;
  * </ul>
  * This mirrors the resolver's rule that the identity of an instance is GTIN + serial
  * and the lot an attribute of it (GS1 TDS: the serial is unique within the GTIN).
+ *
+ * <p><b>Special characters.</b> A value is written in each form as its standard asks:
+ * in the URN with the escape triplets of EPC TDS Table I.3.1-1 ({@code " % & / < > ?},
+ * and {@code #} for CPI), in the Digital Link percent-encoded as GS1 Digital Link URI
+ * Syntax 1.2 requires ({@code # / % & + , ! ( ) * ' : ; < = > ?} and the double quote).
+ * A Digital Link is read with every percent-encoding decoded, so {@code /21/A%21B} and
+ * {@code /21/A!B} name the same serial {@code A!B}. The per-key converters see the value
+ * in its URN form; {@code asCaptured} stays the URI as given, {@code canonicalDL} is
+ * written in Digital Link form, and the other values of the result ({@code serial},
+ * {@code lot}, {@code serialNumber}, {@code cpv}) are in URN form.
  */
 public class Converter {
 
@@ -83,6 +95,19 @@ public class Converter {
   }
 
   /**
+   * The result of a conversion from the URN form of a Digital Link, reported against the URI as
+   * captured: {@code asCaptured} is that URI, {@code canonicalDL} is written in Digital Link form.
+   */
+  private static Map<String, String> asCaptured(final Map<String, String> result, final String dlURI) {
+    result.put(ConstantDigitalLinkTranslatorInfo.AS_CAPTURED, dlURI);
+    final String canonical = result.get(ConstantDigitalLinkTranslatorInfo.CANONICAL_DL);
+    if (canonical != null) {
+      result.put(ConstantDigitalLinkTranslatorInfo.CANONICAL_DL, Gs1UriEscape.toDigitalLinkForm(canonical));
+    }
+    return result;
+  }
+
+  /**
    * Method to convert the instance level GS1 formatted application identifiers from URN to digital
    * link WebURI format.
    *
@@ -94,9 +119,10 @@ public class Converter {
    *     occurred during the conversion
    */
   public String toURI(final String urn) throws ValidationException {
+    final String escaped = Gs1UriEscape.escapeRawInUrn(urn);
     for (io.openepcis.identifiers.converter.core.Converter uri : dl) {
-      if (uri.supportsDigitalLinkURI(urn)) {
-        return uri.convertToDigitalLink(urn);
+      if (uri.supportsDigitalLinkURI(escaped)) {
+        return Gs1UriEscape.toDigitalLinkForm(uri.convertToDigitalLink(escaped));
       }
     }
     throw new UnsupportedGS1IdentifierException(
@@ -120,9 +146,10 @@ public class Converter {
    */
   public Map<String, String> toURN(final String dlURI, final int gcpLength)
       throws ValidationException {
+    final String urnForm = Gs1UriEscape.toUrnForm(dlURI);
     for (io.openepcis.identifiers.converter.core.Converter inputuri : dl) {
-      if (inputuri.supportsURN(dlURI)) {
-        return inputuri.convertToURN(dlURI, gcpLength);
+      if (inputuri.supportsURN(urnForm)) {
+        return asCaptured(inputuri.convertToURN(urnForm, gcpLength), dlURI);
       }
     }
     throw new UnsupportedGS1IdentifierException(String.format(INVALID_URI_MESSAGE, dlURI));
@@ -140,9 +167,10 @@ public class Converter {
    *     occurred during the conversion
    */
   public Map<String, String> toURN(final String dlURI) throws ValidationException {
+    final String urnForm = Gs1UriEscape.toUrnForm(dlURI);
     for (io.openepcis.identifiers.converter.core.Converter inputuri : dl) {
-      if (inputuri.supportsURN(dlURI)) {
-        return inputuri.convertToURN(dlURI);
+      if (inputuri.supportsURN(urnForm)) {
+        return asCaptured(inputuri.convertToURN(urnForm), dlURI);
       }
     }
     throw new UnsupportedGS1IdentifierException(String.format(INVALID_URI_MESSAGE, dlURI));
@@ -160,9 +188,10 @@ public class Converter {
    *     occurred during the conversion
    */
   public String toURIForClassLevelIdentifier(final String urn) throws ValidationException {
+    final String escaped = Gs1UriEscape.escapeRawInUrn(urn);
     for (io.openepcis.identifiers.converter.core.Converter uri : classLevelTranslator) {
-      if (uri.supportsDigitalLinkURI(urn)) {
-        return uri.convertToDigitalLink(urn);
+      if (uri.supportsDigitalLinkURI(escaped)) {
+        return Gs1UriEscape.toDigitalLinkForm(uri.convertToDigitalLink(escaped));
       }
     }
     throw new UnsupportedGS1IdentifierException(
@@ -184,9 +213,10 @@ public class Converter {
    */
   public Map<String, String> toURNForClassLevelIdentifier(final String dlURI)
       throws ValidationException {
+    final String urnForm = Gs1UriEscape.toUrnForm(dlURI);
     for (io.openepcis.identifiers.converter.core.Converter inputuri : classLevelTranslator) {
-      if (inputuri.supportsURN(dlURI)) {
-        return inputuri.convertToURN(dlURI);
+      if (inputuri.supportsURN(urnForm)) {
+        return asCaptured(inputuri.convertToURN(urnForm), dlURI);
       }
     }
     throw new UnsupportedGS1IdentifierException(String.format(INVALID_URI_MESSAGE, dlURI));
@@ -207,9 +237,10 @@ public class Converter {
    */
   public Map<String, String> toURNForClassLevelIdentifier(final String dlURI, int gcpLength)
       throws ValidationException {
+    final String urnForm = Gs1UriEscape.toUrnForm(dlURI);
     for (io.openepcis.identifiers.converter.core.Converter inputuri : classLevelTranslator) {
-      if (inputuri.supportsURN(dlURI)) {
-        return inputuri.convertToURN(dlURI, gcpLength);
+      if (inputuri.supportsURN(urnForm)) {
+        return asCaptured(inputuri.convertToURN(urnForm, gcpLength), dlURI);
       }
     }
     throw new UnsupportedGS1IdentifierException(String.format(INVALID_URI_MESSAGE, dlURI));
@@ -222,9 +253,10 @@ public class Converter {
    * @return CompletionStage completing with the converted URN map
    */
   public CompletionStage<Map<String, String>> toURNAsync(final String dlURI) {
+    final String urnForm = Gs1UriEscape.toUrnForm(dlURI);
     for (io.openepcis.identifiers.converter.core.Converter inputuri : dl) {
-      if (inputuri.supportsURN(dlURI)) {
-        return inputuri.convertToURNAsync(dlURI);
+      if (inputuri.supportsURN(urnForm)) {
+        return inputuri.convertToURNAsync(urnForm).thenApply(result -> asCaptured(result, dlURI));
       }
     }
     return CompletableFuture.failedFuture(
@@ -238,9 +270,10 @@ public class Converter {
    * @return CompletionStage completing with the converted URN map
    */
   public CompletionStage<Map<String, String>> toURNForClassLevelIdentifierAsync(final String dlURI) {
+    final String urnForm = Gs1UriEscape.toUrnForm(dlURI);
     for (io.openepcis.identifiers.converter.core.Converter inputuri : classLevelTranslator) {
-      if (inputuri.supportsURN(dlURI)) {
-        return inputuri.convertToURNAsync(dlURI);
+      if (inputuri.supportsURN(urnForm)) {
+        return inputuri.convertToURNAsync(urnForm).thenApply(result -> asCaptured(result, dlURI));
       }
     }
     return CompletableFuture.failedFuture(

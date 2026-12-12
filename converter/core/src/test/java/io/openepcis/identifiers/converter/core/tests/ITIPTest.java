@@ -68,7 +68,7 @@ public class ITIPTest {
         "https://id.gs1.org/8006/123456789012315678/21/1111",
         converter.toURI("urn:epc:id:itip:234567.1890123.56.78.1111"));
     assertEquals(
-        "https://id.gs1.org/8006/646734858938493844/21/!\"%&'()*+,-./1:;<=>=",
+        "https://id.gs1.org/8006/646734858938493844/21/%21%22%25%26%27%28%29%2A%2B%2C-.%2F1%3A%3B%3C%3D%3E%3D",
         converter.toURI("urn:epc:id:itip:467348.6589384.38.44.!\"%&'()*+,-./1:;<=>="));
     assertEquals(
         "https://id.gs1.org/8006/758348347384713474/21/5785",
