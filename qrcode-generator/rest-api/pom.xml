@@ -61,6 +61,13 @@
             <artifactId>quarkus-junit5</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Builds the OpenAPI document from the annotations in QrCodeGeneratorApiOpenApiTest
+             (smallrye-open-api-core comes with the core module, version from the Quarkus BOM) -->
+        <dependency>
+            <groupId>io.smallrye</groupId>
+            <artifactId>smallrye-open-api-jaxrs</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
