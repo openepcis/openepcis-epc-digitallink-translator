@@ -52,10 +52,10 @@ public interface QrCodeGeneratorApi {
                             mediaType = MediaType.APPLICATION_JSON,
                             schema = @Schema(implementation = QrCodeConfig.class),
                             examples = {
-                                    @ExampleObject(name = "OpenEPCIS Theme", ref = "OpenEPCISThemeQrConfig", description = "OpenEPCIS Theme QR Code Config."),
-                                    @ExampleObject(name = "GS1 Theme", ref = "GS1ThemeQrConfig", description = "GS1 Theme QR Code Config."),
-                                    @ExampleObject(name = "Shadow Gradient", ref = "ShadowGradientQrConfig", description = "Shadow Gradient Theme QR Code Config."),
-                                    @ExampleObject(name = "Minimal MonoChrome", ref = "MinimalMonoChromeQrConfig", description = "Minimal MonoChrome Theme QR Code Config.")
+                                    @ExampleObject(name = "OpenEPCIS Theme", value = QrCodeConfigExamples.OPENEPCIS_THEME, description = "OpenEPCIS Theme QR Code Config."),
+                                    @ExampleObject(name = "GS1 Theme", value = QrCodeConfigExamples.GS1_THEME, description = "GS1 Theme QR Code Config."),
+                                    @ExampleObject(name = "Shadow Gradient", value = QrCodeConfigExamples.SHADOW_GRADIENT, description = "Shadow Gradient Theme QR Code Config."),
+                                    @ExampleObject(name = "Minimal MonoChrome", value = QrCodeConfigExamples.MINIMAL_MONOCHROME, description = "Minimal MonoChrome Theme QR Code Config.")
                             }),
             }
     )
