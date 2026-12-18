@@ -22,6 +22,7 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import io.openepcis.digitallink.toolkit.GS1DigitalLinkCompression;
 import io.openepcis.digitallink.utils.GS1DigitalLinkParser;
+import io.openepcis.qrcode.generator.exception.LogoUnavailableException;
 import io.openepcis.qrcode.generator.exception.QrCodeGeneratorException;
 import io.openepcis.qrcode.generator.spi.service.QrCodeConfigService;
 import org.apache.commons.lang3.StringUtils;
@@ -178,6 +179,9 @@ public class QrCodeGenerator {
             // If HRI is not enabled, return only the QR code image
             log.debug("Returning only the QR code image");
             return writeImageToBytes(qrImage, config.getMimeType());
+        } catch (LogoUnavailableException e) {
+            // Already logged in drawLogo; callers tell it apart from a generator failure.
+            throw e;
         } catch (Exception e) {
             log.error("Error generating the QR code: " + e.getMessage(), e);
             throw new QrCodeGeneratorException("Error generating the QR code: " + e.getMessage(), e);
@@ -432,18 +436,30 @@ public class QrCodeGenerator {
     /**
      * Fetch a logo over HTTP(S) with a time limit and a size limit.
      */
-    private static BufferedImage readRemoteLogo(final URI logoUri) throws IOException, InterruptedException {
+    private static BufferedImage readRemoteLogo(final URI logoUri) throws InterruptedException {
+        try {
+            return fetchRemoteLogo(logoUri);
+        } catch (IOException e) {
+            throw new LogoUnavailableException("Logo could not be loaded from " + logoUri + ": " + e, e);
+        }
+    }
+
+    private static BufferedImage fetchRemoteLogo(final URI logoUri) throws IOException, InterruptedException {
         final HttpRequest request = HttpRequest.newBuilder(logoUri).timeout(LOGO_TIMEOUT).GET().build();
         final HttpResponse<InputStream> response = LOGO_CLIENT.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (InputStream body = response.body()) {
             if (response.statusCode() != 200) {
-                throw new QrCodeGeneratorException("Logo could not be loaded from " + logoUri + ": HTTP " + response.statusCode());
+                throw new LogoUnavailableException("Logo could not be loaded from " + logoUri + ": HTTP " + response.statusCode());
             }
             final byte[] bytes = body.readNBytes(LOGO_MAX_BYTES + 1);
             if (bytes.length > LOGO_MAX_BYTES) {
-                throw new QrCodeGeneratorException("Logo at " + logoUri + " is larger than " + LOGO_MAX_BYTES + " bytes");
+                throw new LogoUnavailableException("Logo at " + logoUri + " is larger than " + LOGO_MAX_BYTES + " bytes");
             }
-            return ImageIO.read(new ByteArrayInputStream(bytes));
+            final BufferedImage logo = ImageIO.read(new ByteArrayInputStream(bytes));
+            if (logo == null) {
+                throw new LogoUnavailableException("Logo at " + logoUri + " is not an image");
+            }
+            return logo;
         }
     }
 
@@ -468,7 +484,7 @@ public class QrCodeGenerator {
                     final URL classpathLogo = QrCodeGenerator.class.getClassLoader().getResource(resourcePath);
                     if (classpathLogo == null) {
                         log.error("Logo not found as file or classpath resource: " + logoResourceUrl);
-                        throw new QrCodeGeneratorException("Logo not found as file or classpath resource: " + logoResourceUrl);
+                        throw new LogoUnavailableException("Logo not found as file or classpath resource: " + logoResourceUrl);
                     }
                     logo = ImageIO.read(classpathLogo);
                 }
@@ -481,7 +497,7 @@ public class QrCodeGenerator {
                     final File logoFile = new File(logoUrl.toURI());
                     if (!logoFile.exists()) {
                         log.error("Logo file not found: " + logoFile.getAbsolutePath());
-                        throw new QrCodeGeneratorException("Logo file not found: " + logoFile.getAbsolutePath());
+                        throw new LogoUnavailableException("Logo file not found: " + logoFile.getAbsolutePath());
                     }
                     logo = ImageIO.read(logoFile);
                 } else if ("http".equalsIgnoreCase(logoUrl.getProtocol()) || "https".equalsIgnoreCase(logoUrl.getProtocol())) {
@@ -497,6 +513,12 @@ public class QrCodeGenerator {
             } else {
                 log.warn("Logo image could not be loaded from URL: {}", logoResourceUrl);
             }
+        } catch (LogoUnavailableException ex) {
+            log.warn("Could not draw logo: {}", ex.getMessage());
+            throw ex;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new QrCodeGeneratorException("Interrupted while loading the logo", ex);
         } catch (Exception ex) {
             log.error("Could not draw logo: " + ex.getMessage(), ex);
             throw new QrCodeGeneratorException("Error generating the QR code: " + ex.getMessage(), ex);
