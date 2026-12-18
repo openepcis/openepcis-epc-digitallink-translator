@@ -16,7 +16,7 @@
 package io.openepcis.qrcode.generator;
 
 import com.sun.net.httpserver.HttpServer;
-import io.openepcis.qrcode.generator.exception.QrCodeGeneratorException;
+import io.openepcis.qrcode.generator.exception.LogoUnavailableException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +59,12 @@ class RemoteLogoTest {
             exchange.getResponseBody().write(new byte[3 * 1024 * 1024]);
             exchange.close();
         });
+        server.createContext("/page.html", exchange -> {
+            final byte[] html = "<html></html>".getBytes();
+            exchange.sendResponseHeaders(200, html.length);
+            exchange.getResponseBody().write(html);
+            exchange.close();
+        });
         server.start();
         base = "http://127.0.0.1:" + server.getAddress().getPort();
     }
@@ -79,11 +85,21 @@ class RemoteLogoTest {
 
     @Test
     void doesNotFollowRedirects() {
-        assertThrows(QrCodeGeneratorException.class, () -> new QrCodeGenerator().generateQRCode(withLogo(base + "/moved.png")));
+        assertThrows(LogoUnavailableException.class, () -> new QrCodeGenerator().generateQRCode(withLogo(base + "/moved.png")));
+    }
+
+    @Test
+    void reportsAMissingLogo() {
+        assertThrows(LogoUnavailableException.class, () -> new QrCodeGenerator().generateQRCode(withLogo(base + "/missing.png")));
+    }
+
+    @Test
+    void reportsALogoThatIsNotAnImage() {
+        assertThrows(LogoUnavailableException.class, () -> new QrCodeGenerator().generateQRCode(withLogo(base + "/page.html")));
     }
 
     @Test
     void refusesLogosAboveTheSizeLimit() {
-        assertThrows(QrCodeGeneratorException.class, () -> new QrCodeGenerator().generateQRCode(withLogo(base + "/huge.png")));
+        assertThrows(LogoUnavailableException.class, () -> new QrCodeGenerator().generateQRCode(withLogo(base + "/huge.png")));
     }
 }

@@ -20,6 +20,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import io.openepcis.qrcode.generator.QrCodeConfig;
 import io.openepcis.qrcode.generator.QrCodeGenerator;
+import io.openepcis.qrcode.generator.exception.LogoUnavailableException;
 import io.openepcis.qrcode.generator.exception.QrCodeGeneratorException;
 import io.openepcis.qrcode.generator.resource.params.QrCodeGenerationParams;
 import io.openepcis.qrcode.generator.spi.service.QrCodeConfigService;
@@ -28,6 +29,7 @@ import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.CacheControl;
 import jakarta.ws.rs.core.Response;
 import org.apache.commons.lang3.StringUtils;
@@ -131,6 +133,9 @@ public class QrCodeService {
                         return withCacheHeaders(Response.ok(qrBytes, qrCodeConfig.getMimeType()), etag)
                                 .header("X-Cache", "MISS")
                                 .build();
+                    } catch (LogoUnavailableException e) {
+                        // The request named a logo that cannot be loaded: the caller has to fix it.
+                        throw new BadRequestException("logoResourceUrl cannot be used: " + e.getMessage(), e);
                     } catch (Exception e) {
                         throw new QrCodeGeneratorException("QR generation failed: " + e.getMessage(), e);
                     }
