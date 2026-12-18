@@ -133,7 +133,8 @@ public final class QrCodeConfig {
     /**
      * Optional URL for a logo to overlay at the center. Default is null (no logo).
      */
-    @Schema(description = "Optional URL for a logo to overlay at the center.")
+    @Schema(description = "Optional logo at the center: the file name of a bundled logo as /qr/design-presets lists it, or an https address. "
+            + "The REST service accepts https addresses only on its allowed hosts, by default benelog.com, openepcis.io, openepcis.org and their subdomains.")
     private String logoResourceUrl;
     /**
      * The fraction of the QR code size for the logo (e.g. 0.2 = 20%). Default is 0.0f (no visible

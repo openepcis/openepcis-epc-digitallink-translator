@@ -32,11 +32,18 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.*;
 
@@ -414,6 +421,32 @@ public class QrCodeGenerator {
         }
     }
 
+    private static final Duration LOGO_TIMEOUT = Duration.ofSeconds(5);
+    private static final int LOGO_MAX_BYTES = 2 * 1024 * 1024;
+    // No redirects: the host a caller names is the host the logo comes from.
+    private static final HttpClient LOGO_CLIENT = HttpClient.newBuilder()
+            .connectTimeout(LOGO_TIMEOUT)
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
+
+    /**
+     * Fetch a logo over HTTP(S) with a time limit and a size limit.
+     */
+    private static BufferedImage readRemoteLogo(final URI logoUri) throws IOException, InterruptedException {
+        final HttpRequest request = HttpRequest.newBuilder(logoUri).timeout(LOGO_TIMEOUT).GET().build();
+        final HttpResponse<InputStream> response = LOGO_CLIENT.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        try (InputStream body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new QrCodeGeneratorException("Logo could not be loaded from " + logoUri + ": HTTP " + response.statusCode());
+            }
+            final byte[] bytes = body.readNBytes(LOGO_MAX_BYTES + 1);
+            if (bytes.length > LOGO_MAX_BYTES) {
+                throw new QrCodeGeneratorException("Logo at " + logoUri + " is larger than " + LOGO_MAX_BYTES + " bytes");
+            }
+            return ImageIO.read(new ByteArrayInputStream(bytes));
+        }
+    }
+
     /**
      * Draw logo image (keeps proportions and center).
      */
@@ -451,8 +484,10 @@ public class QrCodeGenerator {
                         throw new QrCodeGeneratorException("Logo file not found: " + logoFile.getAbsolutePath());
                     }
                     logo = ImageIO.read(logoFile);
+                } else if ("http".equalsIgnoreCase(logoUrl.getProtocol()) || "https".equalsIgnoreCase(logoUrl.getProtocol())) {
+                    logo = readRemoteLogo(logoUri);
                 } else {
-                    // For remote URLs, read directly.
+                    // Logos inside a jar (design presets) and other local URLs.
                     logo = ImageIO.read(logoUrl);
                 }
             }

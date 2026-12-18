@@ -56,6 +56,9 @@ public class QrCodeService {
     @Inject
     ObjectMapper objectMapper;
 
+    @Inject
+    LogoSourcePolicy logoSourcePolicy;
+
     /**
      * QR code images are deterministic for a given config, so identical requests (same Digital
      * Link, preset, size, flags) are served from an in-memory cache instead of re-rasterizing.
@@ -87,6 +90,8 @@ public class QrCodeService {
     }
 
     public Uni<Response> generate(final QrCodeGenerationParams params, final QrCodeConfig qrCodeConfig) {
+        logoSourcePolicy.check(qrCodeConfig.getLogoResourceUrl());
+
         // normalize accept header
         final String mime = validateMime(params.accept);
         qrCodeConfig.setMimeType(mime);
