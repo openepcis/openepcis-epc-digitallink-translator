@@ -38,6 +38,7 @@ class QrCodeServiceCacheTest {
         service = new QrCodeService();
         service.qrCodeGenerator = new QrCodeGenerator();
         service.objectMapper = new ObjectMapper();
+        service.logoSourcePolicy = new LogoSourcePolicy();
         service.cacheEnabled = true;
         service.cacheMaximumWeightBytes = 1024 * 1024;
         service.cacheExpireAfterWrite = Duration.ofMinutes(5);
