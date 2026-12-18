@@ -54,6 +54,9 @@ class QrCodeGeneratorApiOpenApiTest {
             assertNotNull(value, example.toString());
             assertTrue(value.isObject(), "value must be the JSON body, not a string: " + value);
             assertTrue(value.path("data").isTextual(), value.toString());
+            // Trying an example must not make the service fetch a logo from someone else's host.
+            final JsonNode logo = value.path("logoResourceUrl");
+            assertTrue(logo.isMissingNode() || !logo.asText().contains(":"), "logo must be a bundled file: " + logo);
         });
     }
 

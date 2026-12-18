@@ -163,7 +163,7 @@ final class QrCodeConfigExamples {
                 "blue": 180,
                 "alpha": 255
               },
-              "logoResourceUrl": "https://monochrome.io/logo.png",
+              "logoResourceUrl": "openepcis-logo.png",
               "logoScale": 0.25,
               "moduleShape": "DIAMOND",
               "displayLabel": "OpenEPCIS Custom QR",
